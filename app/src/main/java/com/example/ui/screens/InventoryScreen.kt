@@ -23,6 +23,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -34,9 +35,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -120,97 +123,156 @@ fun InventoryScreen(
 
     Scaffold(
         floatingActionButton = {
-            FloatingActionButton(
+            Surface(
                 onClick = {
                     editingProduct = null
                     showAddEditDialog = true
                 },
-                containerColor = TongCrimsonPrimary,
+                color = TongCrimsonPrimary,
                 contentColor = Color.White,
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier.border(1.2.dp, TongGold.copy(alpha = 0.7f), RoundedCornerShape(16.dp))
+                shape = RoundedCornerShape(14.dp),
+                shadowElevation = 6.dp,
+                border = BorderStroke(1.2.dp, TongGold.copy(alpha = 0.7f)),
+                modifier = Modifier.height(42.dp)
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 16.dp),
+                    modifier = Modifier.padding(horizontal = 14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = "Add Product", tint = TongGoldLight)
-                    Spacer(modifier = Modifier.width(6.dp))
+                    Icon(
+                        Icons.Default.Add,
+                        contentDescription = "Add Product",
+                        tint = TongGoldLight,
+                        modifier = Modifier.size(17.dp)
+                    )
+                    Spacer(modifier = Modifier.width(5.dp))
                     Text(
                         text = if (language == "bn") "নতুন পণ্য" else "Add Product",
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
             }
         }
     ) { padding ->
+        val totalStockUnits = remember(displayedProducts) {
+            CalculationHelper.round2(displayedProducts.sumOf { it.stockQuantity.coerceAtLeast(0.0) })
+        }
+        val totalBuyVal = remember(displayedProducts) {
+            CalculationHelper.round2(displayedProducts.sumOf { it.stockQuantity.coerceAtLeast(0.0) * it.buyPrice })
+        }
+        val totalSellVal = remember(displayedProducts) {
+            CalculationHelper.round2(displayedProducts.sumOf { it.stockQuantity.coerceAtLeast(0.0) * it.sellPrice })
+        }
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
                 .background(MaterialTheme.colorScheme.background)
         ) {
-            // Search Bar & Barcode Scanner Button + Login-style Segmented Filter Tabs
+            // Compact Pinned Search Bar & Segmented Filter Tabs
             Surface(
                 color = if (isDark) TongDarkSheet else Color.White,
                 shadowElevation = 2.dp
             ) {
-                Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        OutlinedTextField(
-                            value = searchQuery,
-                            onValueChange = { viewModel.searchQuery.value = it },
-                            placeholder = { Text(if (language == "bn") "পণ্যের নাম বা বারকোড খুঁজুন..." else "Search name or barcode...") },
-                            leadingIcon = {
+                        Surface(
+                            shape = RoundedCornerShape(11.dp),
+                            color = if (isDark) TongDarkBg else TongLightSoft.copy(alpha = 0.6f),
+                            border = BorderStroke(
+                                1.dp,
+                                if (searchQuery.isNotEmpty()) (if (isDark) TongGold else TongCrimsonPrimary)
+                                else (if (isDark) TongDarkBorder else CardBorder)
+                            ),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(38.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(horizontal = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
                                 Icon(
                                     Icons.Default.Search,
                                     contentDescription = "Search",
-                                    tint = if (isDark) TongGoldLight else TongCrimsonPrimary
+                                    tint = if (isDark) TongGoldLight else TongCrimsonPrimary,
+                                    modifier = Modifier.size(17.dp)
                                 )
-                            },
-                            trailingIcon = {
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Box(
+                                    modifier = Modifier.weight(1f),
+                                    contentAlignment = Alignment.CenterStart
+                                ) {
+                                    if (searchQuery.isEmpty()) {
+                                        Text(
+                                            text = if (language == "bn") "পণ্যের নাম বা বারকোড খুঁজুন..." else "Search name or barcode...",
+                                            fontSize = 12.sp,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                    BasicTextField(
+                                        value = searchQuery,
+                                        onValueChange = { viewModel.searchQuery.value = it },
+                                        singleLine = true,
+                                        textStyle = TextStyle(
+                                            fontSize = 12.5.sp,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            fontWeight = FontWeight.Medium
+                                        ),
+                                        cursorBrush = SolidColor(if (isDark) TongGold else TongCrimsonPrimary),
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                }
                                 if (searchQuery.isNotEmpty()) {
-                                    IconButton(onClick = { viewModel.searchQuery.value = "" }) {
-                                        Icon(Icons.Default.Clear, contentDescription = "Clear")
+                                    IconButton(
+                                        onClick = { viewModel.searchQuery.value = "" },
+                                        modifier = Modifier.size(26.dp)
+                                    ) {
+                                        Icon(
+                                            Icons.Default.Clear,
+                                            contentDescription = "Clear",
+                                            modifier = Modifier.size(15.dp),
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
                                     }
                                 }
-                            },
-                            singleLine = true,
-                            shape = RoundedCornerShape(14.dp),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = if (isDark) TongGold else TongCrimsonPrimary,
-                                unfocusedBorderColor = if (isDark) TongDarkBorder else CardBorder
-                            ),
-                            modifier = Modifier.weight(1f)
-                        )
+                            }
+                        }
 
-                        Spacer(modifier = Modifier.width(10.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
 
                         Surface(
                             onClick = { showBarcodeScannerModal = true },
-                            shape = RoundedCornerShape(14.dp),
+                            shape = RoundedCornerShape(11.dp),
                             color = if (isDark) TongCrimsonDark else TongCrimsonPrimary.copy(alpha = 0.1f),
                             border = BorderStroke(1.dp, TongGold.copy(alpha = 0.45f)),
-                            modifier = Modifier.size(54.dp)
+                            modifier = Modifier.size(38.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     Icons.Default.QrCodeScanner,
                                     contentDescription = "Scan Barcode",
-                                    tint = if (isDark) TongGoldLight else TongCrimsonPrimary
+                                    tint = if (isDark) TongGoldLight else TongCrimsonPrimary,
+                                    modifier = Modifier.size(19.dp)
                                 )
                             }
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(6.dp))
 
-                    // LoginScreen-style Crimson Segmented Pill Tabs (All, Low Stock, Expiring/Expired)
+                    // Compact Segmented Pill Tabs (All, Low Stock, Expiring/Expired)
                     Surface(
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(10.dp),
                         color = if (isDark) TongDarkBg else TongLightSoft,
                         border = BorderStroke(1.dp, if (isDark) TongDarkBorder else CardBorder),
                         modifier = Modifier.fillMaxWidth()
@@ -218,28 +280,28 @@ fun InventoryScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(4.dp),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                .padding(3.dp),
+                            horizontalArrangement = Arrangement.spacedBy(3.dp)
                         ) {
                             listOf(
                                 Triple(0, if (language == "bn") "সব পণ্য (${allProducts.size})" else "All (${allProducts.size})", Color.Unspecified),
                                 Triple(1, if (language == "bn") "কম স্টক (${lowStockProducts.size})" else "Low (${lowStockProducts.size})", TongGold),
                                 Triple(2, if (language == "bn") "মেয়াদ (${allExpiringCombined.size})" else "Exp (${allExpiringCombined.size})", TongCrimsonSoftRose)
-                            ).forEach { (tabIndex, label, accentColor) ->
+                            ).forEach { (tabIndex, label, _) ->
                                 val selected = currentViewTab == tabIndex
                                 Surface(
                                     onClick = { currentViewTab = tabIndex },
                                     modifier = Modifier.weight(1f),
-                                    shape = RoundedCornerShape(10.dp),
+                                    shape = RoundedCornerShape(8.dp),
                                     color = if (selected) TongCrimsonPrimary else Color.Transparent
                                 ) {
                                     Box(
-                                        modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp),
+                                        modifier = Modifier.padding(vertical = 5.dp, horizontal = 3.dp),
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Text(
                                             text = label,
-                                            fontSize = 11.sp,
+                                            fontSize = 10.sp,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
                                             fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
@@ -255,426 +317,421 @@ fun InventoryScreen(
                             }
                         }
                     }
+                }
+            }
 
+            // Helper composable block for Category Chips + Summary Card + Actions (used in LazyColumn header and empty state)
+            @Composable
+            fun InventoryHeaderControlsBlock() {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
                     if (currentViewTab == 0) {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        // Horizontal Category Chips
                         LazyRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             items(categories) { cat ->
                                 val isSel = selectedCategory == cat
-                                FilterChip(
-                                    selected = isSel,
-                                    onClick = { viewModel.selectedCategory.value = cat },
-                                    label = {
-                                        Text(
-                                            cat,
-                                            fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium
-                                        )
-                                    },
-                                    shape = RoundedCornerShape(10.dp),
-                                    colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = TongCrimsonPrimary,
-                                        selectedLabelColor = Color.White
-                                    )
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Banner for Expiring Products when Tab 2 is active
-            if (currentViewTab == 2) {
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = if (isDark) TongCrimsonDark.copy(alpha = 0.55f) else Color(0xFFFEF2F2)
-                    ),
-                    border = BorderStroke(1.dp, TongCrimsonLight.copy(alpha = 0.45f))
-                ) {
-                    Column(modifier = Modifier.padding(14.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    Icons.Default.HourglassBottom,
-                                    contentDescription = null,
-                                    tint = if (isDark) TongCrimsonSoftRose else LossRed
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Column {
-                                    Text(
-                                        text = if (language == "bn") "মেয়াদ উত্তীর্ণ ও শেষ পর্যায় পণ্য" else "Expiring & Expired Products",
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = if (isDark) TongCrimsonSoftRose else LossRed
-                                    )
-                                    val totalExpVal = allExpiringCombined.sumOf { it.stockQuantity * it.buyPrice }
-                                    Text(
-                                        text = "${if (language == "bn") "মেয়াদোত্তীর্ণ: " else "Expired: "}${expiredProducts.size}টি | ${if (language == "bn") "৩০ দিনের মধ্যে: " else "In 30 days: "}${expiringProducts.size}টি (ক্রয়মূল্য: $currency${totalExpVal.toIntOrNull() ?: totalExpVal})",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = if (isDark) Color(0xFFFCA5A5) else Color(0xFF991B1B)
-                                    )
-                                }
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(10.dp))
-
-                        // Dedicated PDF Export Button for Expiring Products
-                        Button(
-                            onClick = {
-                                val pdfFile = PdfGenerator.generateExpiringProductsPdf(
-                                    context = context,
-                                    shopName = shopInfo.shopName,
-                                    products = allExpiringCombined,
-                                    currency = currency
-                                )
-                                if (pdfFile != null) {
-                                    PdfGenerator.openOrSharePdf(
-                                        context = context,
-                                        file = pdfFile,
-                                        chooserTitle = if (language == "bn") "মেয়াদ শেষ পণ্যের তালিকা PDF শেয়ার করুন" else "Share Expiring Products PDF"
-                                    )
-                                } else {
-                                    Toast.makeText(context, "PDF তৈরি করতে সমস্যা হয়েছে", Toast.LENGTH_SHORT).show()
-                                }
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(8.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = LossRed)
-                        ) {
-                            Icon(Icons.Default.PictureAsPdf, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = if (language == "bn") "মেয়াদ শেষ তালিকা PDF ডাউনলোড / শেয়ার" else "Export Expiring List PDF",
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
-                }
-            } else {
-                val totalStockUnits = remember(displayedProducts) {
-                    CalculationHelper.round2(displayedProducts.sumOf { it.stockQuantity.coerceAtLeast(0.0) })
-                }
-                val totalBuyVal = remember(displayedProducts) {
-                    CalculationHelper.round2(displayedProducts.sumOf { it.stockQuantity.coerceAtLeast(0.0) * it.buyPrice })
-                }
-                val totalSellVal = remember(displayedProducts) {
-                    CalculationHelper.round2(displayedProducts.sumOf { it.stockQuantity.coerceAtLeast(0.0) * it.sellPrice })
-                }
-
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    // Summary Card: Total Products, Total Buy Price, Total Sell Price
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = if (isDark) TongDarkCard else Color.White,
-                        border = BorderStroke(1.dp, TongGold.copy(alpha = if (isDark) 0.4f else 0.35f)),
-                        tonalElevation = 1.dp,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("inventory_summary_card")
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .background(
-                                    Brush.horizontalGradient(
-                                        if (isDark) listOf(TongCrimsonDark.copy(alpha = 0.45f), TongDarkCard)
-                                        else listOf(Color(0xFFFFFBF5), Color.White)
-                                    )
-                                )
-                                .padding(horizontal = 10.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            // 1. Total Product Count & Total Stock Qty
-                            Column(
-                                modifier = Modifier.weight(0.95f),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                Text(
-                                    text = if (language == "bn") "মোট পণ্য" else "Products",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    text = "${displayedProducts.size} ${if (language == "bn") "টি" else "items"}",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    text = "${if (language == "bn") "স্টক: " else "Stock: "}${CalculationHelper.formatAmount(totalStockUnits)}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontSize = 10.sp,
-                                    color = if (isDark) TongGoldLight else TongGoldDeep,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-
-                            VerticalDivider(
-                                modifier = Modifier
-                                    .height(34.dp)
-                                    .padding(horizontal = 4.dp),
-                                color = TongGold.copy(alpha = 0.3f)
-                            )
-
-                            // 2. Total Buy Price
-                            Column(
-                                modifier = Modifier.weight(1.05f),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                Text(
-                                    text = if (language == "bn") "মোট ক্রয় মূল্য" else "Buy Value",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    text = CalculationHelper.formatCurrency(totalBuyVal, currency),
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = if (isDark) TongGoldLight else TongGoldDeep,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-
-                            VerticalDivider(
-                                modifier = Modifier
-                                    .height(34.dp)
-                                    .padding(horizontal = 4.dp),
-                                color = TongGold.copy(alpha = 0.3f)
-                            )
-
-                            // 3. Total Sell Price
-                            Column(
-                                modifier = Modifier.weight(1.05f),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                Text(
-                                    text = if (language == "bn") "মোট বিক্রয় মূল্য" else "Sell Value",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    text = CalculationHelper.formatCurrency(totalSellVal, currency),
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = if (isDark) TongCrimsonSoftRose else TongCrimsonPrimary,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        }
-                    }
-
-                    // Action Buttons Row: পণ্য অর্ডার, ওয়েটিং, PDF
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        // Order low stock / stock order button (পণ্য অর্ডার)
-                        val highlightOrder = currentViewTab == 1 || lowStockProducts.isNotEmpty()
-                        FilledTonalButton(
-                            onClick = {
-                                showLowStockOrderDialog = true
-                            },
-                            modifier = Modifier
-                                .weight(1.1f)
-                                .testTag("inventory_order_button"),
-                            shape = RoundedCornerShape(10.dp),
-                            border = BorderStroke(
-                                1.dp,
-                                if (highlightOrder) TongGold.copy(alpha = 0.55f) else Color.Transparent
-                            ),
-                            colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = if (highlightOrder) {
-                                    if (isDark) TongGold.copy(alpha = 0.18f) else Color(0xFFFEF3C7)
-                                } else MaterialTheme.colorScheme.surfaceVariant,
-                                contentColor = if (highlightOrder) {
-                                    if (isDark) TongGoldLight else Color(0xFF92400E)
-                                } else MaterialTheme.colorScheme.onSurfaceVariant
-                            ),
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
-                        ) {
-                            Icon(
-                                Icons.Default.AddShoppingCart,
-                                contentDescription = "Order Low Stock",
-                                modifier = Modifier.size(15.dp),
-                                tint = if (highlightOrder) (if (isDark) TongGoldLight else TongGoldDeep) else MaterialTheme.colorScheme.primary
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = if (language == "bn") "পণ্য অর্ডার" else "Order",
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-
-                        // Waiting Orders List Button (অর্ডার ওয়েটিং) with badge
-                        FilledTonalButton(
-                            onClick = {
-                                showPendingOrdersListDialog = true
-                            },
-                            modifier = Modifier
-                                .weight(1f)
-                                .testTag("inventory_waiting_button"),
-                            shape = RoundedCornerShape(10.dp),
-                            border = BorderStroke(
-                                1.dp,
-                                if (waitingOrdersCount > 0) TongCrimsonLight.copy(alpha = 0.45f)
-                                else if (isDark) TongDarkBorder else CardBorder
-                            ),
-                            colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = if (waitingOrdersCount > 0) TongCrimsonPrimary.copy(alpha = 0.16f)
-                                else if (isDark) TongDarkCard else MaterialTheme.colorScheme.surfaceVariant,
-                                contentColor = if (waitingOrdersCount > 0) {
-                                    if (isDark) TongCrimsonSoftRose else TongCrimsonPrimary
-                                } else MaterialTheme.colorScheme.onSurfaceVariant
-                            ),
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
-                        ) {
-                            Icon(
-                                Icons.Default.HourglassTop,
-                                contentDescription = "Waiting Orders",
-                                modifier = Modifier.size(15.dp),
-                                tint = if (waitingOrdersCount > 0) (if (isDark) TongCrimsonSoftRose else TongCrimsonPrimary) else MaterialTheme.colorScheme.outline
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = if (language == "bn") "ওয়েটিং" else "Waiting",
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            if (waitingOrdersCount > 0) {
-                                Spacer(modifier = Modifier.width(3.dp))
                                 Surface(
-                                    shape = CircleShape,
-                                    color = TongCrimsonPrimary
+                                    onClick = { viewModel.selectedCategory.value = cat },
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = if (isSel) TongCrimsonPrimary else (if (isDark) TongDarkCard else Color.White),
+                                    border = BorderStroke(
+                                        1.dp,
+                                        if (isSel) TongGold.copy(alpha = 0.55f)
+                                        else (if (isDark) TongDarkBorder else CardBorder)
+                                    )
                                 ) {
                                     Text(
-                                        text = "$waitingOrdersCount",
-                                        color = Color.White,
+                                        text = cat,
+                                        fontSize = 10.5.sp,
+                                        fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium,
+                                        color = if (isSel) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                        maxLines = 1
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    if (currentViewTab == 2) {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = if (isDark) TongCrimsonDark.copy(alpha = 0.55f) else Color(0xFFFEF2F2)
+                            ),
+                            border = BorderStroke(1.dp, TongCrimsonLight.copy(alpha = 0.45f))
+                        ) {
+                            Column(modifier = Modifier.padding(10.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(
+                                        Icons.Default.HourglassBottom,
+                                        contentDescription = null,
+                                        tint = if (isDark) TongCrimsonSoftRose else LossRed,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Column {
+                                        Text(
+                                            text = if (language == "bn") "মেয়াদ উত্তীর্ণ ও শেষ পর্যায় পণ্য" else "Expiring & Expired Products",
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = if (isDark) TongCrimsonSoftRose else LossRed
+                                        )
+                                        val totalExpVal = allExpiringCombined.sumOf { it.stockQuantity * it.buyPrice }
+                                        Text(
+                                            text = "${if (language == "bn") "মেয়াদোত্তীর্ণ: " else "Expired: "}${expiredProducts.size}টি | ${if (language == "bn") "৩০ দিনের মধ্যে: " else "In 30 days: "}${expiringProducts.size}টি (ক্রয়: $currency${totalExpVal.toIntOrNull() ?: totalExpVal})",
+                                            fontSize = 10.sp,
+                                            color = if (isDark) Color(0xFFFCA5A5) else Color(0xFF991B1B)
+                                        )
+                                    }
+                                }
+
+                                Spacer(modifier = Modifier.height(6.dp))
+
+                                Button(
+                                    onClick = {
+                                        val pdfFile = PdfGenerator.generateExpiringProductsPdf(
+                                            context = context,
+                                            shopName = shopInfo.shopName,
+                                            products = allExpiringCombined,
+                                            currency = currency
+                                        )
+                                        if (pdfFile != null) {
+                                            PdfGenerator.openOrSharePdf(
+                                                context = context,
+                                                file = pdfFile,
+                                                chooserTitle = if (language == "bn") "মেয়াদ শেষ পণ্যের তালিকা PDF শেয়ার করুন" else "Share Expiring Products PDF"
+                                            )
+                                        } else {
+                                            Toast.makeText(context, "PDF তৈরি করতে সমস্যা হয়েছে", Toast.LENGTH_SHORT).show()
+                                        }
+                                    },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(34.dp),
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                                    shape = RoundedCornerShape(8.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = LossRed)
+                                ) {
+                                    Icon(Icons.Default.PictureAsPdf, contentDescription = null, modifier = Modifier.size(14.dp))
+                                    Spacer(modifier = Modifier.width(5.dp))
+                                    Text(
+                                        text = if (language == "bn") "মেয়াদ শেষ তালিকা PDF ডাউনলোড / শেয়ার" else "Export Expiring List PDF",
+                                        fontSize = 10.5.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
+                        }
+                    } else {
+                        // Compact Summary Card: Total Products, Total Buy Price, Total Sell Price
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = if (isDark) TongDarkCard else Color.White,
+                            border = BorderStroke(1.dp, TongGold.copy(alpha = if (isDark) 0.4f else 0.35f)),
+                            tonalElevation = 1.dp,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("inventory_summary_card")
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(
+                                        Brush.horizontalGradient(
+                                            if (isDark) listOf(TongCrimsonDark.copy(alpha = 0.45f), TongDarkCard)
+                                            else listOf(Color(0xFFFFFBF5), Color.White)
+                                        )
+                                    )
+                                    .padding(horizontal = 8.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                // 1. Total Product Count & Total Stock Qty
+                                Column(
+                                    modifier = Modifier.weight(0.95f),
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
+                                    Text(
+                                        text = if (language == "bn") "মোট পণ্য" else "Products",
+                                        fontSize = 9.5.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Text(
+                                        text = "${displayedProducts.size} ${if (language == "bn") "টি" else "items"}",
+                                        fontSize = 12.5.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Text(
+                                        text = "${if (language == "bn") "স্টক: " else "Stock: "}${CalculationHelper.formatAmount(totalStockUnits)}",
                                         fontSize = 9.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
+                                        color = if (isDark) TongGoldLight else TongGoldDeep,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+
+                                VerticalDivider(
+                                    modifier = Modifier
+                                        .height(28.dp)
+                                        .padding(horizontal = 3.dp),
+                                    color = TongGold.copy(alpha = 0.3f)
+                                )
+
+                                // 2. Total Buy Price
+                                Column(
+                                    modifier = Modifier.weight(1.05f),
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
+                                    Text(
+                                        text = if (language == "bn") "মোট ক্রয় মূল্য" else "Buy Value",
+                                        fontSize = 9.5.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Text(
+                                        text = CalculationHelper.formatCurrency(totalBuyVal, currency),
+                                        fontSize = 12.5.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = if (isDark) TongGoldLight else TongGoldDeep,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+
+                                VerticalDivider(
+                                    modifier = Modifier
+                                        .height(28.dp)
+                                        .padding(horizontal = 3.dp),
+                                    color = TongGold.copy(alpha = 0.3f)
+                                )
+
+                                // 3. Total Sell Price
+                                Column(
+                                    modifier = Modifier.weight(1.05f),
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
+                                    Text(
+                                        text = if (language == "bn") "মোট বিক্রয় মূল্য" else "Sell Value",
+                                        fontSize = 9.5.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Text(
+                                        text = CalculationHelper.formatCurrency(totalSellVal, currency),
+                                        fontSize = 12.5.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = if (isDark) TongCrimsonSoftRose else TongCrimsonPrimary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                 }
                             }
                         }
 
-                        // Download Products PDF Button
-                        FilledTonalButton(
-                            onClick = {
-                                val pdfFile = PdfGenerator.generateAllProductsPdf(
-                                    context = context,
-                                    shopName = shopInfo.shopName,
-                                    products = displayedProducts,
-                                    currency = currency
-                                )
-                                if (pdfFile != null) {
-                                    PdfGenerator.openOrSharePdf(
-                                        context = context,
-                                        file = pdfFile,
-                                        chooserTitle = if (language == "bn") "পণ্য তালিকা PDF ডাউনলোড / শেয়ার করুন" else "Download / Share Products PDF"
-                                    )
-                                } else {
-                                    Toast.makeText(
-                                        context,
-                                        if (language == "bn") "PDF তৈরি করতে সমস্যা হয়েছে" else "Failed to generate PDF",
-                                        Toast.LENGTH_SHORT
-                                    ).show()
-                                }
-                            },
-                            modifier = Modifier
-                                .weight(0.8f)
-                                .testTag("inventory_pdf_button"),
-                            shape = RoundedCornerShape(10.dp),
-                            border = BorderStroke(1.dp, if (isDark) TongDarkBorder else CardBorder),
-                            colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = if (isDark) TongDarkCard else MaterialTheme.colorScheme.surface,
-                                contentColor = if (isDark) TongGoldLight else TongCrimsonPrimary
-                            ),
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
+                        // Compact Action Buttons Row: পণ্য অর্ডার, ওয়েটিং, PDF
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Default.PictureAsPdf, contentDescription = "Download PDF", modifier = Modifier.size(15.dp))
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = if (language == "bn") "PDF" else "PDF",
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1
-                            )
+                            val highlightOrder = currentViewTab == 1 || lowStockProducts.isNotEmpty()
+                            FilledTonalButton(
+                                onClick = { showLowStockOrderDialog = true },
+                                modifier = Modifier
+                                    .weight(1.1f)
+                                    .height(32.dp)
+                                    .testTag("inventory_order_button"),
+                                shape = RoundedCornerShape(9.dp),
+                                border = BorderStroke(
+                                    1.dp,
+                                    if (highlightOrder) TongGold.copy(alpha = 0.55f) else Color.Transparent
+                                ),
+                                colors = ButtonDefaults.filledTonalButtonColors(
+                                    containerColor = if (highlightOrder) {
+                                        if (isDark) TongGold.copy(alpha = 0.18f) else Color(0xFFFEF3C7)
+                                    } else MaterialTheme.colorScheme.surfaceVariant,
+                                    contentColor = if (highlightOrder) {
+                                        if (isDark) TongGoldLight else Color(0xFF92400E)
+                                    } else MaterialTheme.colorScheme.onSurfaceVariant
+                                ),
+                                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
+                            ) {
+                                Icon(
+                                    Icons.Default.AddShoppingCart,
+                                    contentDescription = "Order Low Stock",
+                                    modifier = Modifier.size(13.dp),
+                                    tint = if (highlightOrder) (if (isDark) TongGoldLight else TongGoldDeep) else MaterialTheme.colorScheme.primary
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = if (language == "bn") "পণ্য অর্ডার" else "Order",
+                                    fontSize = 10.5.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+
+                            FilledTonalButton(
+                                onClick = { showPendingOrdersListDialog = true },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(32.dp)
+                                    .testTag("inventory_waiting_button"),
+                                shape = RoundedCornerShape(9.dp),
+                                border = BorderStroke(
+                                    1.dp,
+                                    if (waitingOrdersCount > 0) TongCrimsonLight.copy(alpha = 0.45f)
+                                    else if (isDark) TongDarkBorder else CardBorder
+                                ),
+                                colors = ButtonDefaults.filledTonalButtonColors(
+                                    containerColor = if (waitingOrdersCount > 0) TongCrimsonPrimary.copy(alpha = 0.16f)
+                                    else if (isDark) TongDarkCard else MaterialTheme.colorScheme.surfaceVariant,
+                                    contentColor = if (waitingOrdersCount > 0) {
+                                        if (isDark) TongCrimsonSoftRose else TongCrimsonPrimary
+                                    } else MaterialTheme.colorScheme.onSurfaceVariant
+                                ),
+                                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
+                            ) {
+                                Icon(
+                                    Icons.Default.HourglassTop,
+                                    contentDescription = "Waiting Orders",
+                                    modifier = Modifier.size(13.dp),
+                                    tint = if (waitingOrdersCount > 0) (if (isDark) TongCrimsonSoftRose else TongCrimsonPrimary) else MaterialTheme.colorScheme.outline
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = if (language == "bn") "ওয়েটিং" else "Waiting",
+                                    fontSize = 10.5.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                if (waitingOrdersCount > 0) {
+                                    Spacer(modifier = Modifier.width(3.dp))
+                                    Surface(
+                                        shape = CircleShape,
+                                        color = TongCrimsonPrimary
+                                    ) {
+                                        Text(
+                                            text = "$waitingOrdersCount",
+                                            color = Color.White,
+                                            fontSize = 8.5.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 0.5.dp)
+                                        )
+                                    }
+                                }
+                            }
+
+                            FilledTonalButton(
+                                onClick = {
+                                    val pdfFile = PdfGenerator.generateAllProductsPdf(
+                                        context = context,
+                                        shopName = shopInfo.shopName,
+                                        products = displayedProducts,
+                                        currency = currency
+                                    )
+                                    if (pdfFile != null) {
+                                        PdfGenerator.openOrSharePdf(
+                                            context = context,
+                                            file = pdfFile,
+                                            chooserTitle = if (language == "bn") "পণ্য তালিকা PDF ডাউনলোড / শেয়ার করুন" else "Download / Share Products PDF"
+                                        )
+                                    } else {
+                                        Toast.makeText(
+                                            context,
+                                            if (language == "bn") "PDF তৈরি করতে সমস্যা হয়েছে" else "Failed to generate PDF",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                },
+                                modifier = Modifier
+                                    .weight(0.8f)
+                                    .height(32.dp)
+                                    .testTag("inventory_pdf_button"),
+                                shape = RoundedCornerShape(9.dp),
+                                border = BorderStroke(1.dp, if (isDark) TongDarkBorder else CardBorder),
+                                colors = ButtonDefaults.filledTonalButtonColors(
+                                    containerColor = if (isDark) TongDarkCard else MaterialTheme.colorScheme.surface,
+                                    contentColor = if (isDark) TongGoldLight else TongCrimsonPrimary
+                                ),
+                                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
+                            ) {
+                                Icon(Icons.Default.PictureAsPdf, contentDescription = "Download PDF", modifier = Modifier.size(13.dp))
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = "PDF",
+                                    fontSize = 10.5.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1
+                                )
+                            }
                         }
                     }
                 }
             }
 
-            // Product List
+            // Product List (takes maximum vertical space; header controls scroll smoothly with list)
             if (displayedProducts.isEmpty()) {
-                Box(
+                Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(32.dp),
-                    contentAlignment = Alignment.Center
+                        .padding(horizontal = 12.dp, vertical = 6.dp)
                 ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(
-                            if (currentViewTab == 2) Icons.Default.CheckCircle else Icons.Default.Inventory2,
-                            contentDescription = null,
-                            modifier = Modifier.size(64.dp),
-                            tint = if (currentViewTab == 2) ProfitGreen else MaterialTheme.colorScheme.outlineVariant
-                        )
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Text(
-                            text = if (currentViewTab == 2) (if (language == "bn") "কোনো মেয়াদ উত্তীর্ণ বা মেয়াদ শেষ পর্যায়ের পণ্য নেই" else "No expiring or expired products found")
-                            else (if (language == "bn") "কোনো পণ্য পাওয়া যায়নি" else "No products found"),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.outline
-                        )
-                        if (currentViewTab == 0) {
-                            Spacer(modifier = Modifier.height(6.dp))
+                    InventoryHeaderControlsBlock()
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .padding(24.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Icon(
+                                if (currentViewTab == 2) Icons.Default.CheckCircle else Icons.Default.Inventory2,
+                                contentDescription = null,
+                                modifier = Modifier.size(56.dp),
+                                tint = if (currentViewTab == 2) ProfitGreen else MaterialTheme.colorScheme.outlineVariant
+                            )
+                            Spacer(modifier = Modifier.height(10.dp))
                             Text(
-                                text = if (language == "bn") "নিচের 'নতুন পণ্য' বাটনে চাপ দিয়ে পণ্য যোগ করুন" else "Tap 'Add Product' below to add items",
-                                style = MaterialTheme.typography.bodySmall,
+                                text = if (currentViewTab == 2) (if (language == "bn") "কোনো মেয়াদ উত্তীর্ণ বা মেয়াদ শেষ পর্যায়ের পণ্য নেই" else "No expiring or expired products found")
+                                else (if (language == "bn") "কোনো পণ্য পাওয়া যায়নি" else "No products found"),
+                                style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.outline
                             )
+                            if (currentViewTab == 0) {
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = if (language == "bn") "নিচের 'নতুন পণ্য' বাটনে চাপ দিয়ে পণ্য যোগ করুন" else "Tap 'Add Product' below to add items",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.outline
+                                )
+                            }
                         }
                     }
                 }
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 90.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 78.dp),
+                    verticalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
+                    item(key = "inventory_header_controls") {
+                        InventoryHeaderControlsBlock()
+                    }
                     items(displayedProducts, key = { it.id }) { product ->
                         ProductItemCard(
                             product = product,
@@ -886,7 +943,7 @@ fun ProductItemCard(
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = if (isDark) TongDarkCard else Color.White),
         border = BorderStroke(
             1.dp,
@@ -898,19 +955,19 @@ fun ProductItemCard(
             }
         )
     ) {
-        Column(modifier = Modifier.padding(12.dp)) {
+        Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 // Product Thumbnail / Image
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(10.dp),
                     color = MaterialTheme.colorScheme.surfaceVariant,
                     border = BorderStroke(1.dp, if (isDark) TongDarkBorder else CardBorder),
                     modifier = Modifier
-                        .size(54.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .size(44.dp)
+                        .clip(RoundedCornerShape(10.dp))
                         .clickable {
                             onImageClick()
                         }
@@ -924,44 +981,52 @@ fun ProductItemCard(
                     )
                 }
 
-                Spacer(modifier = Modifier.width(12.dp))
+                Spacer(modifier = Modifier.width(10.dp))
 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = product.name,
-                        style = MaterialTheme.typography.titleMedium,
+                        fontSize = 13.5.sp,
+                        lineHeight = 16.sp,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                     Row(
                         modifier = Modifier.padding(top = 2.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Surface(
-                            shape = RoundedCornerShape(6.dp),
+                            shape = RoundedCornerShape(5.dp),
                             color = if (isDark) TongDarkBg else TongLightSoft
                         ) {
                             Text(
                                 text = product.category,
-                                style = MaterialTheme.typography.labelSmall,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                color = if (isDark) TongGoldLight else TongCrimsonPrimary
+                                fontSize = 9.5.sp,
+                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
+                                color = if (isDark) TongGoldLight else TongCrimsonPrimary,
+                                maxLines = 1
                             )
                         }
                         if (product.barcode.isNotBlank()) {
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = "Code: ${product.barcode}",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.outline
+                                fontSize = 9.5.sp,
+                                color = MaterialTheme.colorScheme.outline,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
                 }
 
+                Spacer(modifier = Modifier.width(6.dp))
+
                 // Stock Badge
                 Surface(
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(7.dp),
                     color = when {
                         isOutOfStock -> LossRed.copy(alpha = if (isDark) 0.22f else 0.12f)
                         isLowStock -> TongGold.copy(alpha = if (isDark) 0.22f else 0.16f)
@@ -970,14 +1035,14 @@ fun ProductItemCard(
                 ) {
                     Text(
                         text = "${if (language == "bn") "স্টক: " else "Stock: "}${product.stockQuantity.toIntOrNull() ?: product.stockQuantity} ${product.unit}",
-                        style = MaterialTheme.typography.labelMedium,
+                        fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
                         color = when {
                             isOutOfStock -> if (isDark) Color(0xFFFCA5A5) else LossRed
                             isLowStock -> if (isDark) TongGoldLight else TongGoldDeep
                             else -> if (isDark) Color(0xFF86EFAC) else ProfitGreen
                         },
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
                     )
                 }
 
@@ -985,9 +1050,13 @@ fun ProductItemCard(
                 Box {
                     IconButton(
                         onClick = { expandedMenu = true },
-                        modifier = Modifier.size(32.dp)
+                        modifier = Modifier.size(28.dp)
                     ) {
-                        Icon(Icons.Default.MoreVert, contentDescription = "More")
+                        Icon(
+                            Icons.Default.MoreVert,
+                            contentDescription = "More",
+                            modifier = Modifier.size(18.dp)
+                        )
                     }
                     DropdownMenu(
                         expanded = expandedMenu,
@@ -1023,10 +1092,10 @@ fun ProductItemCard(
 
             // Expiry Date Badge if configured
             if (hasExpiry) {
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(4.dp))
                 val expiryDateStr = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date(product.expiryDate))
                 Surface(
-                    shape = RoundedCornerShape(6.dp),
+                    shape = RoundedCornerShape(5.dp),
                     color = when {
                         isExpired -> Color(0xFFFEE2E2)
                         isExpiringSoon -> Color(0xFFFEF3C7)
@@ -1034,7 +1103,7 @@ fun ProductItemCard(
                     }
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
@@ -1044,7 +1113,7 @@ fun ProductItemCard(
                                 else -> Icons.Default.Event
                             },
                             contentDescription = null,
-                            modifier = Modifier.size(14.dp),
+                            modifier = Modifier.size(12.dp),
                             tint = when {
                                 isExpired -> LossRed
                                 isExpiringSoon -> DueOrange
@@ -1058,7 +1127,7 @@ fun ProductItemCard(
                                 isExpiringSoon -> "${if (language == "bn") "মেয়াদ শেষ হতে $daysRemaining দিন বাকি (" else "Expiring in $daysRemaining days ("}$expiryDateStr)"
                                 else -> "${if (language == "bn") "মেয়াদ: " else "Expiry: "}$expiryDateStr"
                             },
-                            style = MaterialTheme.typography.labelSmall,
+                            fontSize = 9.5.sp,
                             fontWeight = FontWeight.Bold,
                             color = when {
                                 isExpired -> LossRed
@@ -1070,7 +1139,7 @@ fun ProductItemCard(
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(6.dp))
 
             // Pricing Info & Quick Action Buttons
             Row(
@@ -1082,21 +1151,21 @@ fun ProductItemCard(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             text = "${if (language == "bn") "বিক্রয়: " else "Sell: "}$currency${product.sellPrice.toIntOrNull() ?: product.sellPrice}",
-                            style = MaterialTheme.typography.titleSmall,
+                            fontSize = 13.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = MaterialTheme.colorScheme.primary
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = "${if (language == "bn") "ক্রয়: " else "Buy: "}$currency${product.buyPrice.toIntOrNull() ?: product.buyPrice}",
-                            style = MaterialTheme.typography.bodySmall,
+                            fontSize = 11.sp,
                             color = MaterialTheme.colorScheme.outline
                         )
                     }
                     if (profitMargin > 0) {
                         Text(
                             text = "${if (language == "bn") "মুনাফা: " else "Margin: "}+$profitMargin%",
-                            style = MaterialTheme.typography.labelSmall,
+                            fontSize = 9.5.sp,
                             color = ProfitGreen,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -1107,28 +1176,38 @@ fun ProductItemCard(
                     // Quick Stock In button
                     OutlinedButton(
                         onClick = onStockIn,
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                        modifier = Modifier.height(30.dp),
+                        contentPadding = PaddingValues(horizontal = 9.dp, vertical = 0.dp),
                         shape = RoundedCornerShape(8.dp)
                     ) {
-                        Icon(Icons.Default.Add, contentDescription = "Stock In", modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(if (language == "bn") "স্টক ইন" else "In", style = MaterialTheme.typography.labelSmall)
+                        Icon(Icons.Default.Add, contentDescription = "Stock In", modifier = Modifier.size(13.dp))
+                        Spacer(modifier = Modifier.width(3.dp))
+                        Text(
+                            text = if (language == "bn") "স্টক ইন" else "In",
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
                     }
 
                     // Sell / POS add
                     Button(
                         onClick = onAddToCart,
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.height(30.dp),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                        shape = RoundedCornerShape(8.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = TongCrimsonPrimary,
                             contentColor = Color.White
                         ),
                         border = BorderStroke(1.dp, TongGold.copy(alpha = 0.55f))
                     ) {
-                        Icon(Icons.Default.AddShoppingCart, contentDescription = "Add", modifier = Modifier.size(16.dp), tint = TongGoldLight)
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(if (language == "bn") "বিক্রি" else "Sell", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                        Icon(Icons.Default.AddShoppingCart, contentDescription = "Add", modifier = Modifier.size(13.dp), tint = TongGoldLight)
+                        Spacer(modifier = Modifier.width(3.dp))
+                        Text(
+                            text = if (language == "bn") "বিক্রি" else "Sell",
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold
+                        )
                     }
                 }
             }

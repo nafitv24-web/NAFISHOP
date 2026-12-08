@@ -96,7 +96,7 @@ fun MainAppScaffold(
     Scaffold(
         topBar = {
             Column {
-                // Signature Tong Khata Crimson-Maroon Twilight Header
+                // Signature Tong Khata Crimson-Maroon Twilight Header (Compact)
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -109,129 +109,130 @@ fun MainAppScaffold(
                                 )
                             )
                         )
+                        .statusBarsPadding()
                 ) {
-                    TopAppBar(
-                        title = {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                TongKhataEmblem(size = 38.dp)
-                                Spacer(modifier = Modifier.width(10.dp))
-                                Column {
-                                    Text(
-                                        text = if (language == "bn") currentScreen.bnTitle else currentScreen.enTitle,
-                                        style = MaterialTheme.typography.titleLarge,
-                                        fontWeight = FontWeight.ExtraBold,
-                                        color = Color.White,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                    Text(
-                                        text = shopInfo.shopName,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.Medium,
-                                        color = TongGoldLight,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                            }
-                        },
-                        actions = {
-                            // Glassmorphic Dark/Light Toggle Pill (matches LoginScreen chips)
-                            Surface(
-                                shape = CircleShape,
-                                color = Color.Black.copy(alpha = 0.30f),
-                                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
-                                modifier = Modifier
-                                    .size(36.dp)
-                                    .clip(CircleShape)
-                                    .clickable { viewModel.toggleDarkMode() }
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        imageVector = if (isDark) Icons.Default.LightMode else Icons.Default.DarkMode,
-                                        contentDescription = "Toggle Dark/Light Mode",
-                                        tint = if (isDark) TongGoldLight else Color.White,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
-                            }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(50.dp)
+                            .padding(horizontal = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        TongKhataEmblem(size = 32.dp)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = if (language == "bn") currentScreen.bnTitle else currentScreen.enTitle,
+                                fontSize = 16.sp,
+                                lineHeight = 19.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = Color.White,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = shopInfo.shopName,
+                                fontSize = 10.sp,
+                                lineHeight = 12.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = TongGoldLight,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
 
-                            Spacer(modifier = Modifier.width(6.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
 
-                            // Glassmorphic News / Notice Action Pill
-                            Surface(
-                                shape = CircleShape,
-                                color = Color.Black.copy(alpha = 0.30f),
-                                border = BorderStroke(
-                                    1.dp,
-                                    if (activeNotice != null && activeNotice!!.isActive) TongGold.copy(alpha = 0.7f)
-                                    else Color.White.copy(alpha = 0.22f)
-                                ),
-                                modifier = Modifier
-                                    .size(36.dp)
-                                    .clip(CircleShape)
-                                    .clickable {
-                                        if (activeNotice != null) {
-                                            showNoticeDetailsDialog = activeNotice
-                                        } else {
-                                            showAdminPanelFromTop = true
-                                        }
-                                    }
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    BadgedBox(
-                                        badge = {
-                                            if (activeNotice != null && activeNotice!!.isActive) {
-                                                Badge(containerColor = TongGold)
-                                            }
-                                        }
-                                    ) {
-                                        Icon(
-                                            Icons.Default.Campaign,
-                                            contentDescription = "News & Notice",
-                                            tint = if (activeNotice != null && activeNotice!!.isActive) TongGoldLight else Color.White,
-                                            modifier = Modifier.size(18.dp)
-                                        )
+                        // Glassmorphic Dark/Light Toggle Pill
+                        Surface(
+                            shape = CircleShape,
+                            color = Color.Black.copy(alpha = 0.30f),
+                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
+                            modifier = Modifier
+                                .size(32.dp)
+                                .clip(CircleShape)
+                                .clickable { viewModel.toggleDarkMode() }
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = if (isDark) Icons.Default.LightMode else Icons.Default.DarkMode,
+                                    contentDescription = "Toggle Dark/Light Mode",
+                                    tint = if (isDark) TongGoldLight else Color.White,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.width(6.dp))
+
+                        // Glassmorphic News / Notice Action Pill
+                        Surface(
+                            shape = CircleShape,
+                            color = Color.Black.copy(alpha = 0.30f),
+                            border = BorderStroke(
+                                1.dp,
+                                if (activeNotice != null && activeNotice!!.isActive) TongGold.copy(alpha = 0.7f)
+                                else Color.White.copy(alpha = 0.22f)
+                            ),
+                            modifier = Modifier
+                                .size(32.dp)
+                                .clip(CircleShape)
+                                .clickable {
+                                    if (activeNotice != null) {
+                                        showNoticeDetailsDialog = activeNotice
+                                    } else {
+                                        showAdminPanelFromTop = true
                                     }
                                 }
-                            }
-
-                            if (currentScreen != ShopScreen.POS) {
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Surface(
-                                    onClick = { navigateTo(ShopScreen.POS) },
-                                    shape = RoundedCornerShape(20.dp),
-                                    color = TongGold,
-                                    border = BorderStroke(1.dp, TongGoldLight.copy(alpha = 0.8f)),
-                                    shadowElevation = 2.dp
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                BadgedBox(
+                                    badge = {
+                                        if (activeNotice != null && activeNotice!!.isActive) {
+                                            Badge(containerColor = TongGold)
+                                        }
+                                    }
                                 ) {
-                                    Row(
-                                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Icon(
-                                            Icons.Default.AddShoppingCart,
-                                            contentDescription = "Sale",
-                                            tint = TongCrimsonDark,
-                                            modifier = Modifier.size(15.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(4.dp))
-                                        Text(
-                                            text = if (language == "bn") "বিক্রি" else "Sale",
-                                            style = MaterialTheme.typography.labelMedium,
-                                            fontWeight = FontWeight.ExtraBold,
-                                            color = TongCrimsonDark
-                                        )
-                                    }
+                                    Icon(
+                                        Icons.Default.Campaign,
+                                        contentDescription = "News & Notice",
+                                        tint = if (activeNotice != null && activeNotice!!.isActive) TongGoldLight else Color.White,
+                                        modifier = Modifier.size(16.dp)
+                                    )
                                 }
                             }
-                            Spacer(modifier = Modifier.width(8.dp))
-                        },
-                        colors = TopAppBarDefaults.topAppBarColors(
-                            containerColor = Color.Transparent,
-                            titleContentColor = Color.White
-                        )
-                    )
+                        }
+
+                        if (currentScreen != ShopScreen.POS) {
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Surface(
+                                onClick = { navigateTo(ShopScreen.POS) },
+                                shape = RoundedCornerShape(18.dp),
+                                color = TongGold,
+                                border = BorderStroke(1.dp, TongGoldLight.copy(alpha = 0.8f)),
+                                shadowElevation = 2.dp
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        Icons.Default.AddShoppingCart,
+                                        contentDescription = "Sale",
+                                        tint = TongCrimsonDark,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text(
+                                        text = if (language == "bn") "বিক্রি" else "Sale",
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = TongCrimsonDark
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
 
                 // Top Live Breaking News & Notice Ticker Bar
@@ -261,7 +262,7 @@ fun MainAppScaffold(
                     modifier = Modifier
                         .fillMaxWidth()
                         .navigationBarsPadding()
-                        .height(66.dp)
+                        .height(58.dp)
                         .padding(horizontal = 6.dp),
                     horizontalArrangement = Arrangement.SpaceAround,
                     verticalAlignment = Alignment.CenterVertically
@@ -310,7 +311,7 @@ fun MainAppScaffold(
                                 Brush.linearGradient(listOf(TongGoldLight, TongGold, TongGoldLight))
                             ),
                             shadowElevation = 8.dp,
-                            modifier = Modifier.size(50.dp)
+                            modifier = Modifier.size(44.dp)
                         ) {
                             Box(
                                 contentAlignment = Alignment.Center,
@@ -326,7 +327,7 @@ fun MainAppScaffold(
                                     imageVector = Icons.Default.PointOfSale,
                                     contentDescription = "POS Sale",
                                     tint = if (currentScreen == ShopScreen.POS) TongGoldLight else Color.White,
-                                    modifier = Modifier.size(24.dp)
+                                    modifier = Modifier.size(21.dp)
                                 )
                             }
                         }

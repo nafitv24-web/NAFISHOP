@@ -101,23 +101,23 @@ fun NewsNoticeTickerBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 10.dp, vertical = 6.dp),
+                .padding(horizontal = 10.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             // Live / News Badge with blinking indicator
             Surface(
-                shape = RoundedCornerShape(8.dp),
+                shape = RoundedCornerShape(7.dp),
                 color = badgeBg,
                 border = androidx.compose.foundation.BorderStroke(0.8.dp, TongGoldLight.copy(alpha = 0.45f)),
-                modifier = Modifier.clip(RoundedCornerShape(8.dp))
+                modifier = Modifier.clip(RoundedCornerShape(7.dp))
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(7.dp)
+                            .size(6.dp)
                             .clip(CircleShape)
                             .background(TongGoldLight.copy(alpha = alphaAnim))
                     )
@@ -127,12 +127,12 @@ fun NewsNoticeTickerBar(
                         color = Color.White,
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 10.5.sp
+                        fontSize = 9.5.sp
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(6.dp))
 
             // Scrolling Marquee News Text
             val newsText = if (hasActiveNotice) {
@@ -147,7 +147,7 @@ fun NewsNoticeTickerBar(
 
             Text(
                 text = newsText,
-                style = MaterialTheme.typography.bodySmall,
+                fontSize = 11.sp,
                 color = barTextColor,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
