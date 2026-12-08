@@ -21,7 +21,6 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
-          cache: 'gradle'
 
       - name: Setup Secrets & Debug Keystore
         run: |
@@ -45,22 +44,33 @@ jobs:
           yes | sdkmanager --licenses 2>/dev/null || true
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v3
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.3.1'
-          cache-disabled: false
 
       - name: Build Release APK (Minified Under 5MB)
         run: |
-          gradle :app:assembleRelease --no-daemon \
-            -Pandroid.injected.signing.store.file="${{ github.workspace }}/debug.keystore" \
-            -Pandroid.injected.signing.store.password=android \
-            -Pandroid.injected.signing.key.alias=androiddebugkey \
-            -Pandroid.injected.signing.key.password=android \
-            -Dorg.gradle.jvmargs="-Xmx4096m -XX:+UseG1GC" \
-            -Dorg.gradle.parallel=false \
-            -Dorg.gradle.workers.max=2 \
-            -Djava.awt.headless=true
+          for attempt in 1 2 3; do
+            echo "Build attempt $attempt..."
+            if gradle :app:assembleRelease --no-daemon \
+              -Pandroid.injected.signing.store.file="${{ github.workspace }}/debug.keystore" \
+              -Pandroid.injected.signing.store.password=android \
+              -Pandroid.injected.signing.key.alias=androiddebugkey \
+              -Pandroid.injected.signing.key.password=android \
+              -Dorg.gradle.jvmargs="-Xmx4096m -XX:+UseG1GC" \
+              -Dorg.gradle.parallel=false \
+              -Dorg.gradle.workers.max=1 \
+              -Dorg.gradle.internal.http.connectionTimeout=60000 \
+              -Dorg.gradle.internal.http.socketTimeout=60000 \
+              -Djava.awt.headless=true; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              exit 1
+            fi
+            echo "Transient download/build failure, retrying in 20s..."
+            sleep 20
+          done
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
