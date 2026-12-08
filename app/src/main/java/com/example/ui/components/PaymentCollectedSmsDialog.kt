@@ -46,8 +46,8 @@ fun PaymentCollectedSmsDialog(
         previousDue - collectedAmount
     }
 
-    val smsMessage = remember(customer, collectedAmount, previousDue, shopName, shopPhone, note, transactionType) {
-        CustomerSmsHelper.buildLedgerTransactionMessage(
+    val smsMessage = remember(customer.id, collectedAmount, previousDue, shopName, shopPhone, note, transactionType) {
+        val base = CustomerSmsHelper.buildLedgerTransactionMessage(
             shopName = shopName.ifBlank { "NAFI KHATA" },
             shopPhone = shopPhone,
             customerName = customer.name,
@@ -58,6 +58,7 @@ fun PaymentCollectedSmsDialog(
             totalCurrentDue = remainingDue,
             currency = currency
         )
+        if (remainingDue > 0.01) CustomerSmsHelper.appendDueQuoteAtBottom(context, base) else base
     }
 
     Dialog(onDismissRequest = onDismiss) {

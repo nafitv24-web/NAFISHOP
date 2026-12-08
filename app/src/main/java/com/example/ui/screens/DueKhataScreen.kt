@@ -807,7 +807,14 @@ fun CustomerKhataCard(
                 if (customer.totalDue > 0 && customer.phone.isNotBlank()) {
                     IconButton(
                         onClick = {
-                            val msg = "শ্রদ্ধেয় ${customer.name}, $shopName এ আপনার মোট বকেয়া বাকি আছে $currency${customer.totalDue}। অনুগ্রহ করে সুবিধামতো পরিশোধ করার অনুরোধ রইল। ধন্যবাদ।\n-------------------------\n${com.example.util.CustomerSmsHelper.SPONSOR_FOOTER}"
+                            val msg = com.example.util.CustomerSmsHelper.buildDueCustomerReminderMessage(
+                                context = context,
+                                customerName = customer.name,
+                                shopName = shopName,
+                                dueAmount = customer.totalDue,
+                                currency = currency,
+                                urgentTone = false
+                            )
                             val sendIntent = Intent().apply {
                                 action = Intent.ACTION_SEND
                                 putExtra(Intent.EXTRA_TEXT, msg)
@@ -1622,11 +1629,14 @@ fun CustomerFullHistoryDialog(
                     // Send Message Option
                     FilledTonalButton(
                         onClick = {
-                            val msg = if (customer.totalDue < -0.01) {
-                                "শ্রদ্ধেয় ${customer.name}, $shopName এ আপনার জমা/অগ্রিম ব্যালেন্স রয়েছে $currency${-customer.totalDue} টাকা (আপনি পাবেন)। ধন্যবাদ।\n-------------------------\n${com.example.util.CustomerSmsHelper.SPONSOR_FOOTER}"
-                            } else {
-                                "শ্রদ্ধেয় ${customer.name}, $shopName এ আপনার মোট বাকি আছে $currency${customer.totalDue}। অনুগ্রহ করে দ্রুত পরিশোধ করার অনুরোধ রইল। ধন্যবাদ।\n-------------------------\n${com.example.util.CustomerSmsHelper.SPONSOR_FOOTER}"
-                            }
+                            val msg = com.example.util.CustomerSmsHelper.buildDueCustomerReminderMessage(
+                                context = context,
+                                customerName = customer.name,
+                                shopName = shopName,
+                                dueAmount = customer.totalDue,
+                                currency = currency,
+                                urgentTone = true
+                            )
                             val sendIntent = Intent().apply {
                                 action = Intent.ACTION_SEND
                                 putExtra(Intent.EXTRA_TEXT, msg)

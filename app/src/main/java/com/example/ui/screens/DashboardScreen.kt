@@ -1516,10 +1516,13 @@ fun DashboardScreen(
 
                                             Button(
                                                 onClick = {
+                                                    val finalMsg = if (tx.dueAmount > 0.01 || custTotalDue > 0.01) {
+                                                        com.example.util.CustomerSmsHelper.appendDueQuoteAtBottom(context, smsMsg)
+                                                    } else smsMsg
                                                     com.example.util.CustomerSmsHelper.sendDirectSms(
                                                         context = context,
                                                         phone = tx.customerPhone,
-                                                        message = smsMsg
+                                                        message = finalMsg
                                                     )
                                                 },
                                                 colors = ButtonDefaults.buttonColors(containerColor = TongCrimsonPrimary),
@@ -1534,10 +1537,13 @@ fun DashboardScreen(
 
                                             OutlinedButton(
                                                 onClick = {
+                                                    val finalMsg = if (tx.dueAmount > 0.01 || custTotalDue > 0.01) {
+                                                        com.example.util.CustomerSmsHelper.appendDueQuoteAtBottom(context, smsMsg)
+                                                    } else smsMsg
                                                     com.example.util.CustomerSmsHelper.sendWhatsAppMessage(
                                                         context = context,
                                                         phone = tx.customerPhone,
-                                                        message = smsMsg
+                                                        message = finalMsg
                                                     )
                                                 },
                                                 border = BorderStroke(1.dp, if (isDark) Color(0xFF4ADE80).copy(alpha = 0.5f) else ProfitGreen),

@@ -399,7 +399,7 @@ fun CustomerLedgerScreen(
                     if (currentCustomer.phone.isNotBlank()) {
                         IconButton(
                             onClick = {
-                                val msg = com.example.util.CustomerSmsHelper.buildLedgerTransactionMessage(
+                                val baseMsg = com.example.util.CustomerSmsHelper.buildLedgerTransactionMessage(
                                     shopName = shopInfo.shopName,
                                     shopPhone = shopInfo.phone,
                                     customerName = currentCustomer.name,
@@ -410,6 +410,9 @@ fun CustomerLedgerScreen(
                                     totalCurrentDue = currentCustomer.totalDue,
                                     currency = currency
                                 )
+                                val msg = if (currentCustomer.totalDue > 0.01) {
+                                    com.example.util.CustomerSmsHelper.appendDueQuoteAtBottom(context, baseMsg)
+                                } else baseMsg
                                 com.example.util.CustomerSmsHelper.sendDirectSms(context, currentCustomer.phone, msg)
                             }
                         ) {
@@ -1328,7 +1331,7 @@ fun AddLedgerTransactionDialog(
                             val enteredAmount = amountStr.toDoubleOrNull() ?: 0.0
                             val prevDue = customer.totalDue
                             val totalCurrentDue = if (selectedType == "GIVEN") prevDue + enteredAmount else prevDue - enteredAmount
-                            val msg = com.example.util.CustomerSmsHelper.buildLedgerTransactionMessage(
+                            val baseMsg = com.example.util.CustomerSmsHelper.buildLedgerTransactionMessage(
                                 shopName = shopName,
                                 shopPhone = shopPhone,
                                 customerName = customer.name,
@@ -1339,6 +1342,9 @@ fun AddLedgerTransactionDialog(
                                 totalCurrentDue = totalCurrentDue,
                                 currency = currency
                             )
+                            val msg = if (totalCurrentDue > 0.01) {
+                                com.example.util.CustomerSmsHelper.appendDueQuoteAtBottom(context, baseMsg)
+                            } else baseMsg
                             com.example.util.CustomerSmsHelper.sendDirectSms(context, customer.phone, msg)
                         },
                         modifier = Modifier

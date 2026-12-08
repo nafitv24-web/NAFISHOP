@@ -686,7 +686,8 @@ fun TransferMoneyDialog(
 
                                 // Optionally send SMS
                                 if (cleanPhone.isNotBlank()) {
-                                    val smsMsg = "শ্রদ্ধেয় $cleanName, ${shopInfo.shopName} থেকে আপনি $currency${amount.toIntOrNull() ?: amount} টাকা নগদ কর্জ/ধার গ্রহণ করেছেন। তারিখ: $dateStr।\n-------------------------\n${CustomerSmsHelper.SPONSOR_FOOTER}"
+                                    val baseSms = "শ্রদ্ধেয় $cleanName, ${shopInfo.shopName} থেকে আপনি $currency${amount.toIntOrNull() ?: amount} টাকা নগদ কর্জ/ধার গ্রহণ করেছেন। তারিখ: $dateStr।\n-------------------------\n${CustomerSmsHelper.SPONSOR_FOOTER}"
+                                    val smsMsg = CustomerSmsHelper.appendDueQuoteAtBottom(context, baseSms)
                                     CustomerSmsHelper.sendDirectSms(context, cleanPhone, smsMsg)
                                 }
                             } else if (selectedToAccount.contains("মেইন ব্যালেন্স") || selectedToAccount.contains("Main Balance")) {

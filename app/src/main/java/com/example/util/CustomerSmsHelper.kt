@@ -12,6 +12,58 @@ object CustomerSmsHelper {
     const val SPONSOR_URL = "https://nfiptvserver.blogspot.com/"
     const val SPONSOR_FOOTER = "সৌজন্যে নাফি এন্ড নাজমুল টেলিকম\nhttps://nfiptvserver.blogspot.com/"
 
+    private const val PREF_NAME = "nafi_khata_sms_prefs"
+    private const val KEY_DUE_QUOTE_INDEX = "due_quote_rotation_index"
+
+    private val DUE_REMINDER_QUOTES = listOf(
+        "লক্ষ টাকা দান করার চেয়ে এক টাকা ঋণ পরিশোধ করা উত্তম",
+        "ঋণ হলো বান্দার প্রাপ্য হক, যা পাওনাদার মাফ না করলে বা পরিশোধ না করলে দায় থেকে যায়।",
+        "ঋণ পরিশোধ না করা পর্যন্ত মুমিনের রূহ ঋণের সাথে আটকে থাকার কথা তিরমিজির বর্ণনায় এসেছে, আর সামর্থ্য থাকা সত্ত্বেও ঋণ পরিশোধে গড়িমসি করাকে জুলুম বলা হয়েছে।"
+    )
+
+    @Synchronized
+    fun getNextDueQuote(context: Context): String {
+        val prefs = context.applicationContext.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        val currentIndex = prefs.getInt(KEY_DUE_QUOTE_INDEX, 0).coerceAtLeast(0) % DUE_REMINDER_QUOTES.size
+        val quote = DUE_REMINDER_QUOTES[currentIndex]
+        val nextIndex = (currentIndex + 1) % DUE_REMINDER_QUOTES.size
+        prefs.edit().putInt(KEY_DUE_QUOTE_INDEX, nextIndex).apply()
+        return quote
+    }
+
+    fun appendDueQuoteAtBottom(context: Context, baseMessage: String): String {
+        val quote = getNextDueQuote(context)
+        return buildString {
+            append(baseMessage.trimEnd())
+            appendLine()
+            appendLine("-------------------------")
+            append(quote)
+        }
+    }
+
+    fun buildDueCustomerReminderMessage(
+        context: Context,
+        customerName: String,
+        shopName: String,
+        dueAmount: Double,
+        currency: String = "৳",
+        invoiceNumber: String? = null,
+        urgentTone: Boolean = false
+    ): String {
+        val formattedAmount = dueAmount.toIntOrNull()?.toString() ?: String.format(java.util.Locale.US, "%.1f", dueAmount)
+        val base = if (dueAmount < -0.01) {
+            val absAmt = (-dueAmount).toIntOrNull()?.toString() ?: String.format(java.util.Locale.US, "%.1f", -dueAmount)
+            "শ্রদ্ধেয় $customerName, $shopName এ আপনার জমা/অগ্রিম ব্যালেন্স রয়েছে $currency$absAmt টাকা (আপনি পাবেন)। ধন্যবাদ।\n-------------------------\n$SPONSOR_FOOTER"
+        } else if (!invoiceNumber.isNullOrBlank()) {
+            "শ্রদ্ধেয় $customerName, $shopName এ আপনার মেমো #$invoiceNumber বাবদ বকেয়া $currency$formattedAmount টাকা বাকি আছে। দ্রুত পরিশোধের অনুরোধ রইল। ধন্যবাদ।\n-------------------------\n$SPONSOR_FOOTER"
+        } else if (urgentTone) {
+            "শ্রদ্ধেয় $customerName, $shopName এ আপনার মোট বাকি আছে $currency$formattedAmount। অনুগ্রহ করে দ্রুত পরিশোধ করার অনুরোধ রইল। ধন্যবাদ।\n-------------------------\n$SPONSOR_FOOTER"
+        } else {
+            "শ্রদ্ধেয় $customerName, $shopName এ আপনার মোট বকেয়া বাকি আছে $currency$formattedAmount। অনুগ্রহ করে সুবিধামতো পরিশোধ করার অনুরোধ রইল। ধন্যবাদ।\n-------------------------\n$SPONSOR_FOOTER"
+        }
+        return if (dueAmount > 0.01) appendDueQuoteAtBottom(context, base) else base
+    }
+
     /**
      * Builds the complete customer message containing:
      * - Shop Name & Phone

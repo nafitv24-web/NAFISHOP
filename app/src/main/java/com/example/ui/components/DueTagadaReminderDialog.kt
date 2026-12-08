@@ -303,7 +303,14 @@ fun DueTagadaReminderDialog(
                                         language = language,
                                         shopName = shopName,
                                         onSendReminder = {
-                                            val message = "শ্রদ্ধেয় ${customer.name}, $shopName এ আপনার সর্বমোট বকেয়া $currency${customer.totalDue.toIntOrNull() ?: customer.totalDue} টাকা বাকি রয়েছে। অনুগ্রহ করে দ্রুত পরিশোধের অনুরোধ রইল। ধন্যবাদ।"
+                                            val message = com.example.util.CustomerSmsHelper.buildDueCustomerReminderMessage(
+                                                context = context,
+                                                customerName = customer.name,
+                                                shopName = shopName,
+                                                dueAmount = customer.totalDue,
+                                                currency = currency,
+                                                urgentTone = true
+                                            )
                                             val sendIntent = Intent().apply {
                                                 action = Intent.ACTION_SEND
                                                 putExtra(Intent.EXTRA_TEXT, message)
@@ -313,7 +320,14 @@ fun DueTagadaReminderDialog(
                                         },
                                         onSendSmsDirect = {
                                             if (customer.phone.isNotBlank()) {
-                                                val message = "শ্রদ্ধেয় ${customer.name}, $shopName এ আপনার সর্বমোট বকেয়া $currency${customer.totalDue.toIntOrNull() ?: customer.totalDue} টাকা বাকি রয়েছে। দ্রুত পরিশোধের বিনীত অনুরোধ রইল। ধন্যবাদ।"
+                                                val message = com.example.util.CustomerSmsHelper.buildDueCustomerReminderMessage(
+                                                    context = context,
+                                                    customerName = customer.name,
+                                                    shopName = shopName,
+                                                    dueAmount = customer.totalDue,
+                                                    currency = currency,
+                                                    urgentTone = true
+                                                )
                                                 val smsIntent = Intent(Intent.ACTION_SENDTO).apply {
                                                     data = Uri.parse("smsto:${customer.phone.trim()}")
                                                     putExtra("sms_body", message)
@@ -411,7 +425,14 @@ fun DueTagadaReminderDialog(
 
                                             Button(
                                                 onClick = {
-                                                    val message = "শ্রদ্ধেয় ${tx.customerName}, $shopName এ আপনার মেমো #${tx.invoiceNumber} বাবদ বকেয়া $currency${tx.dueAmount.toIntOrNull() ?: tx.dueAmount} টাকা বাকি আছে। দ্রুত পরিশোধের অনুরোধ রইল। ধন্যবাদ।"
+                                                    val message = com.example.util.CustomerSmsHelper.buildDueCustomerReminderMessage(
+                                                        context = context,
+                                                        customerName = tx.customerName,
+                                                        shopName = shopName,
+                                                        dueAmount = tx.dueAmount,
+                                                        currency = currency,
+                                                        invoiceNumber = tx.invoiceNumber
+                                                    )
                                                     val sendIntent = Intent().apply {
                                                         action = Intent.ACTION_SEND
                                                         putExtra(Intent.EXTRA_TEXT, message)

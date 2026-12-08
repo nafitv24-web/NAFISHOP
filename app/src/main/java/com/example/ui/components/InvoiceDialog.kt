@@ -374,10 +374,13 @@ fun InvoiceDialog(
 
                                     Button(
                                         onClick = {
+                                            val finalMsg = if (invoice.dueAmount > 0.01 || invoice.totalCurrentDue > 0.01) {
+                                                com.example.util.CustomerSmsHelper.appendDueQuoteAtBottom(context, dueSms)
+                                            } else dueSms
                                             com.example.util.CustomerSmsHelper.sendDirectSms(
                                                 context = context,
                                                 phone = invoice.customerPhone,
-                                                message = dueSms
+                                                message = finalMsg
                                             )
                                         },
                                         modifier = Modifier.weight(1f),
@@ -392,10 +395,13 @@ fun InvoiceDialog(
 
                                     OutlinedButton(
                                         onClick = {
+                                            val finalMsg = if (invoice.dueAmount > 0.01 || invoice.totalCurrentDue > 0.01) {
+                                                com.example.util.CustomerSmsHelper.appendDueQuoteAtBottom(context, dueSms)
+                                            } else dueSms
                                             com.example.util.CustomerSmsHelper.sendWhatsAppMessage(
                                                 context = context,
                                                 phone = invoice.customerPhone,
-                                                message = dueSms
+                                                message = finalMsg
                                             )
                                         },
                                         modifier = Modifier.weight(1f),
