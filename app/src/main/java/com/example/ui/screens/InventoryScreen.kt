@@ -35,8 +35,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -47,6 +49,7 @@ import com.example.ui.components.ProductImageViewerDialog
 import com.example.ui.components.toIntOrNull
 import com.example.ui.theme.*
 import com.example.ui.viewmodel.ShopViewModel
+import com.example.util.CalculationHelper
 import com.example.util.PdfGenerator
 import java.text.SimpleDateFormat
 import java.util.*
@@ -315,32 +318,132 @@ fun InventoryScreen(
                     }
                 }
             } else {
-                // Products Count & Summary Bar with General PDF download button
-                Row(
+                val totalStockUnits = remember(displayedProducts) {
+                    CalculationHelper.round2(displayedProducts.sumOf { it.stockQuantity.coerceAtLeast(0.0) })
+                }
+                val totalBuyVal = remember(displayedProducts) {
+                    CalculationHelper.round2(displayedProducts.sumOf { it.stockQuantity.coerceAtLeast(0.0) * it.buyPrice })
+                }
+                val totalSellVal = remember(displayedProducts) {
+                    CalculationHelper.round2(displayedProducts.sumOf { it.stockQuantity.coerceAtLeast(0.0) * it.sellPrice })
+                }
+
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 6.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Column(modifier = Modifier.weight(1f, fill = false)) {
-                        Text(
-                            text = "${if (language == "bn") "মোট প্রদর্শিত: " else "Showing: "}${displayedProducts.size} ${if (language == "bn") "টি পণ্য" else "items"}",
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        val totalVal = displayedProducts.sumOf { it.stockQuantity * it.sellPrice }
-                        Text(
-                            text = "${if (language == "bn") "মোট মূল্য: " else "Value: "}$currency${totalVal.toIntOrNull() ?: totalVal}",
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
+                    // Summary Card: Total Products, Total Buy Price, Total Sell Price
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                        tonalElevation = 1.dp,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("inventory_summary_card")
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 8.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            // 1. Total Product Count & Total Stock Qty
+                            Column(
+                                modifier = Modifier.weight(0.95f),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    text = if (language == "bn") "মোট পণ্য" else "Products",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = "${displayedProducts.size} ${if (language == "bn") "টি" else "items"}",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = "${if (language == "bn") "স্টক: " else "Stock: "}${CalculationHelper.formatAmount(totalStockUnits)}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontSize = 10.sp,
+                                    color = MaterialTheme.colorScheme.outline,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+
+                            VerticalDivider(
+                                modifier = Modifier
+                                    .height(34.dp)
+                                    .padding(horizontal = 4.dp),
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                            )
+
+                            // 2. Total Buy Price
+                            Column(
+                                modifier = Modifier.weight(1.05f),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    text = if (language == "bn") "মোট ক্রয় মূল্য" else "Buy Value",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = CalculationHelper.formatCurrency(totalBuyVal, currency),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = MaterialTheme.colorScheme.tertiary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+
+                            VerticalDivider(
+                                modifier = Modifier
+                                    .height(34.dp)
+                                    .padding(horizontal = 4.dp),
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                            )
+
+                            // 3. Total Sell Price
+                            Column(
+                                modifier = Modifier.weight(1.05f),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    text = if (language == "bn") "মোট বিক্রয় মূল্য" else "Sell Value",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = CalculationHelper.formatCurrency(totalSellVal, currency),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
                     }
 
+                    // Action Buttons Row: পণ্য অর্ডার, ওয়েটিং, PDF
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         // Order low stock / stock order button (পণ্য অর্ডার)
@@ -348,6 +451,9 @@ fun InventoryScreen(
                             onClick = {
                                 showLowStockOrderDialog = true
                             },
+                            modifier = Modifier
+                                .weight(1.1f)
+                                .testTag("inventory_order_button"),
                             shape = RoundedCornerShape(8.dp),
                             colors = ButtonDefaults.filledTonalButtonColors(
                                 containerColor = if (currentViewTab == 1 || lowStockProducts.isNotEmpty()) Color(0xFFFEF3C7) else MaterialTheme.colorScheme.secondaryContainer,
@@ -361,12 +467,14 @@ fun InventoryScreen(
                                 modifier = Modifier.size(15.dp),
                                 tint = if (currentViewTab == 1 || lowStockProducts.isNotEmpty()) Color(0xFFD97706) else MaterialTheme.colorScheme.primary
                             )
-                            Spacer(modifier = Modifier.width(3.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = if (language == "bn") "পণ্য অর্ডার" else "Order",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = if (currentViewTab == 1 || lowStockProducts.isNotEmpty()) Color(0xFF92400E) else MaterialTheme.colorScheme.onSecondaryContainer
+                                color = if (currentViewTab == 1 || lowStockProducts.isNotEmpty()) Color(0xFF92400E) else MaterialTheme.colorScheme.onSecondaryContainer,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
 
@@ -375,6 +483,9 @@ fun InventoryScreen(
                             onClick = {
                                 showPendingOrdersListDialog = true
                             },
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("inventory_waiting_button"),
                             shape = RoundedCornerShape(8.dp),
                             colors = ButtonDefaults.filledTonalButtonColors(
                                 containerColor = if (waitingOrdersCount > 0) Color(0xFFEEF2FF) else MaterialTheme.colorScheme.surfaceVariant,
@@ -388,11 +499,13 @@ fun InventoryScreen(
                                 modifier = Modifier.size(15.dp),
                                 tint = if (waitingOrdersCount > 0) Color(0xFF4338CA) else MaterialTheme.colorScheme.outline
                             )
-                            Spacer(modifier = Modifier.width(3.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = if (language == "bn") "ওয়েটিং" else "Waiting",
                                 style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                             if (waitingOrdersCount > 0) {
                                 Spacer(modifier = Modifier.width(3.dp))
@@ -434,6 +547,9 @@ fun InventoryScreen(
                                     ).show()
                                 }
                             },
+                            modifier = Modifier
+                                .weight(0.8f)
+                                .testTag("inventory_pdf_button"),
                             shape = RoundedCornerShape(8.dp),
                             colors = ButtonDefaults.filledTonalButtonColors(
                                 containerColor = MaterialTheme.colorScheme.secondaryContainer,
@@ -442,11 +558,12 @@ fun InventoryScreen(
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
                         ) {
                             Icon(Icons.Default.PictureAsPdf, contentDescription = "Download PDF", modifier = Modifier.size(15.dp))
-                            Spacer(modifier = Modifier.width(3.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = if (language == "bn") "PDF" else "PDF",
                                 style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1
                             )
                         }
                     }
