@@ -1780,7 +1780,7 @@ private fun UserTrackingDetailsDialog(
                         ) {
                             DetailItem(if (isBn) "ডিভাইস মডেল:" else "Device Model:", user.deviceModel.ifBlank { "Android Device" })
                             DetailItem(if (isBn) "অপারেটিং সিস্টেম:" else "Android OS:", user.androidVersion.ifBlank { "Android" })
-                            DetailItem(if (isBn) "অ্যাপ ভার্সন:" else "App Version:", user.appVersion.ifBlank { "v2.4.0" })
+                            DetailItem(if (isBn) "অ্যাপ ভার্সন:" else "App Version:", user.appVersion.ifBlank { "v2.4.1" })
                         }
                     }
 

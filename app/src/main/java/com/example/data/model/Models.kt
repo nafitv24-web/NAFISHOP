@@ -250,8 +250,8 @@ data class RestoreResult(
 )
 
 data class AppUpdateInfo(
-    val versionName: String = "2.4.0",
-    val versionCode: Int = 24,
+    val versionName: String = "2.4.1",
+    val versionCode: Int = 2,
     val downloadUrl: String = "https://drive.google.com",
     val releaseNotes: String = "নতুন দ্রুত বিক্রয় (POS), কাস্টমার ট্রানজেকশন হিস্ট্রি ও মেয়াদ ট্র্যাকিং সুবিধা যুক্ত করা হয়েছে।",
     val isForceUpdate: Boolean = false,

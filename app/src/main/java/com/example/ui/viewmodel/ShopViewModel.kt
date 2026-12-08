@@ -470,20 +470,24 @@ class ShopViewModel(application: Application) : AndroidViewModel(application) {
     val syncMessage = MutableStateFlow<String?>(null)
 
     // Current App Version Info
-    val currentAppVersion = "2.4.0"
-    val currentVersionCode = 24
+    val currentAppVersion = "2.4.1"
+    val currentVersionCode = 2
 
     // Admin & App Update State
     private val _appUpdateInfo = MutableStateFlow(
-        AppUpdateInfo(
-            versionName = prefs.getString("app_update_version_name", "2.4.0") ?: "2.4.0",
-            versionCode = prefs.getInt("app_update_version_code", 24),
-            downloadUrl = prefs.getString("app_update_download_url", "https://drive.google.com") ?: "https://drive.google.com",
-            releaseNotes = prefs.getString("app_update_notes", "নতুন দ্রুত বিক্রয় (POS), কাস্টমার ট্রানজেকশন হিস্ট্রি ও মেয়াদ ট্র্যাকিং সুবিধা যুক্ত করা হয়েছে।") ?: "",
-            isForceUpdate = prefs.getBoolean("app_update_force", false),
-            isUpdateActive = prefs.getBoolean("app_update_active", true),
-            releaseDate = prefs.getLong("app_update_date", System.currentTimeMillis())
-        )
+        run {
+            val savedCode = prefs.getInt("app_update_version_code", currentVersionCode)
+            val useInstalledAsBaseline = savedCode < currentVersionCode
+            AppUpdateInfo(
+                versionName = if (useInstalledAsBaseline) currentAppVersion else (prefs.getString("app_update_version_name", currentAppVersion) ?: currentAppVersion),
+                versionCode = if (useInstalledAsBaseline) currentVersionCode else savedCode,
+                downloadUrl = prefs.getString("app_update_download_url", "https://drive.google.com") ?: "https://drive.google.com",
+                releaseNotes = prefs.getString("app_update_notes", "নতুন দ্রুত বিক্রয় (POS), কাস্টমার ট্রানজেকশন হিস্ট্রি ও মেয়াদ ট্র্যাকিং সুবিধা যুক্ত করা হয়েছে।") ?: "",
+                isForceUpdate = prefs.getBoolean("app_update_force", false),
+                isUpdateActive = prefs.getBoolean("app_update_active", true),
+                releaseDate = prefs.getLong("app_update_date", System.currentTimeMillis())
+            )
+        }
     )
     val appUpdateInfo: StateFlow<AppUpdateInfo> = _appUpdateInfo.asStateFlow()
 
@@ -2204,15 +2208,23 @@ class ShopViewModel(application: Application) : AndroidViewModel(application) {
                 val activeCloudNotice = firebaseRealtime.fetchActiveNotice()
 
                 if (cloudUpdate != null) {
-                    _appUpdateInfo.value = cloudUpdate
+                    val effectiveUpdate = if (cloudUpdate.versionCode < currentVersionCode) {
+                        cloudUpdate.copy(
+                            versionName = currentAppVersion,
+                            versionCode = currentVersionCode
+                        )
+                    } else {
+                        cloudUpdate
+                    }
+                    _appUpdateInfo.value = effectiveUpdate
                     prefs.edit()
-                        .putString("app_update_version_name", cloudUpdate.versionName)
-                        .putInt("app_update_version_code", cloudUpdate.versionCode)
-                        .putString("app_update_download_url", cloudUpdate.downloadUrl)
-                        .putString("app_update_notes", cloudUpdate.releaseNotes)
-                        .putBoolean("app_update_force", cloudUpdate.isForceUpdate)
-                        .putBoolean("app_update_active", cloudUpdate.isUpdateActive)
-                        .putLong("app_update_date", cloudUpdate.releaseDate)
+                        .putString("app_update_version_name", effectiveUpdate.versionName)
+                        .putInt("app_update_version_code", effectiveUpdate.versionCode)
+                        .putString("app_update_download_url", effectiveUpdate.downloadUrl)
+                        .putString("app_update_notes", effectiveUpdate.releaseNotes)
+                        .putBoolean("app_update_force", effectiveUpdate.isForceUpdate)
+                        .putBoolean("app_update_active", effectiveUpdate.isUpdateActive)
+                        .putLong("app_update_date", effectiveUpdate.releaseDate)
                         .apply()
                 }
 
@@ -2221,10 +2233,9 @@ class ShopViewModel(application: Application) : AndroidViewModel(application) {
                 }
 
                 val currentUpdate = _appUpdateInfo.value
-                val hasNewVersion = currentUpdate.isUpdateActive && (
-                        currentUpdate.versionCode > currentVersionCode ||
-                                (!currentUpdate.versionName.equals(currentAppVersion, ignoreCase = true) && currentUpdate.downloadUrl.isNotBlank())
-                        )
+                val hasNewVersion = currentUpdate.isUpdateActive &&
+                        currentUpdate.versionCode > currentVersionCode &&
+                        currentUpdate.downloadUrl.isNotBlank()
 
                 _isUpdateAvailable.value = hasNewVersion
 
@@ -2261,10 +2272,9 @@ class ShopViewModel(application: Application) : AndroidViewModel(application) {
                 .putLong("app_update_date", updateInfo.releaseDate)
                 .apply()
 
-            val hasNewVersion = updateInfo.isUpdateActive && (
-                    updateInfo.versionCode > currentVersionCode ||
-                            (!updateInfo.versionName.equals(currentAppVersion, ignoreCase = true) && updateInfo.downloadUrl.isNotBlank())
-                    )
+            val hasNewVersion = updateInfo.isUpdateActive &&
+                    updateInfo.versionCode > currentVersionCode &&
+                    updateInfo.downloadUrl.isNotBlank()
             _isUpdateAvailable.value = hasNewVersion
             _dismissedUpdate.value = false
 

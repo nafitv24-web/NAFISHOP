@@ -517,8 +517,8 @@ class FirebaseRealtimeManager {
             if (resp.isSuccessful && !body.isNullOrBlank() && body != "null") {
                 val json = JSONObject(body)
                 AppUpdateInfo(
-                    versionName = json.optString("versionName", "2.4.0"),
-                    versionCode = json.optInt("versionCode", 24),
+                    versionName = json.optString("versionName", "2.4.1"),
+                    versionCode = json.optInt("versionCode", 2),
                     downloadUrl = json.optString("downloadUrl", ""),
                     releaseNotes = json.optString("releaseNotes", ""),
                     isForceUpdate = json.optBoolean("isForceUpdate", false),
