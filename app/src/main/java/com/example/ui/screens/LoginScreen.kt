@@ -6,6 +6,7 @@ import android.widget.Toast
 import androidx.compose.animation.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -36,8 +37,10 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -46,6 +49,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.data.auth.AuthResult
 import com.example.ui.theme.*
 import com.example.ui.viewmodel.ShopViewModel
@@ -99,7 +103,7 @@ fun LoginScreen(
     var shopName by remember {
         mutableStateOf(
             if (shopInfo.shopName.isNotBlank() && shopInfo.shopName != "আমার দোকান") shopInfo.shopName
-            else if (isBn) "নাফি খাতা" else "NAFI KHATA"
+            else "NAFI KHATA"
         )
     }
     var ownerName by remember {
@@ -243,16 +247,16 @@ fun LoginScreen(
                         modifier = Modifier.padding(bottom = 8.dp)
                     ) {
                         // Steaming Tea Glass Logo Emblem
-                        TongKhataEmblem(size = 64.dp)
+                        TongKhataEmblem(size = 68.dp)
 
                         Spacer(modifier = Modifier.height(6.dp))
 
                         Text(
-                            text = if (isBn) "নাফি খাতা" else "NAFI KHATA",
+                            text = "NAFI KHATA",
                             style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Black,
                             color = Color.White,
-                            letterSpacing = 1.sp
+                            letterSpacing = 1.2.sp
                         )
 
                         Text(
@@ -724,7 +728,7 @@ fun LoginScreen(
 
                                 if (inputMode == LoginInputMode.REGISTER) {
                                     // Sign Up with Gmail
-                                    val sName = shopName.ifBlank { if (isBn) "নাফি খাতা" else "NAFI KHATA" }
+                                    val sName = shopName.ifBlank { "NAFI KHATA" }
                                     val oName = ownerName.ifBlank { "দোকানদার" }
                                     viewModel.firebaseSignUp(cleanEmail, cleanPass, sName, oName) { res ->
                                         isLoading = false
@@ -1190,94 +1194,28 @@ fun LoginScreen(
 }
 
 /**
- * Custom Tong Khata Logo Badge:
- * Traditional steaming Bangladeshi tea glass + digital ledger notebook motif
+ * NAFI KHATA Brand Logo Badge using the custom squircle logo asset
  */
 @Composable
 fun TongKhataEmblem(
     modifier: Modifier = Modifier,
     size: androidx.compose.ui.unit.Dp = 64.dp
 ) {
+    val cornerRadius = size * 0.24f
     Surface(
-        shape = CircleShape,
-        color = Color(0xFF6B1111),
-        border = BorderStroke(2.dp, Brush.linearGradient(listOf(TongGoldLight, TongGold, TongGoldLight))),
+        shape = RoundedCornerShape(cornerRadius),
+        color = Color(0xFFFDF9EE),
+        border = BorderStroke(1.8.dp, Brush.linearGradient(listOf(TongGoldLight, TongGold, TongGoldLight))),
         shadowElevation = 6.dp,
         modifier = modifier.size(size)
     ) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            Canvas(modifier = Modifier.fillMaxSize().padding(10.dp)) {
-                drawTongCupAndSteam(this)
-            }
-        }
-    }
-}
-
-/**
- * Draws stylized tea glass and rising aromatic steam
- */
-private fun drawTongCupAndSteam(drawScope: DrawScope) {
-    with(drawScope) {
-        val w = size.width
-        val h = size.height
-
-        // Tea glass body
-        val glassPath = Path().apply {
-            moveTo(w * 0.28f, h * 0.40f)
-            lineTo(w * 0.72f, h * 0.40f)
-            lineTo(w * 0.65f, h * 0.88f)
-            lineTo(w * 0.35f, h * 0.88f)
-            close()
-        }
-        drawPath(glassPath, color = Color(0xFFB45309)) // Chai amber-brown
-
-        // Glass glass outline
-        drawPath(
-            glassPath,
-            color = Color(0xFFFEF3C7),
-            style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
-        )
-
-        // Tea level highlight
-        drawLine(
-            color = Color(0xFFFDE68A),
-            start = Offset(w * 0.32f, h * 0.48f),
-            end = Offset(w * 0.68f, h * 0.48f),
-            strokeWidth = 2.dp.toPx()
-        )
-
-        // Rising Steam Spirals
-        val steam1 = Path().apply {
-            moveTo(w * 0.38f, h * 0.35f)
-            cubicTo(w * 0.34f, h * 0.26f, w * 0.44f, h * 0.20f, w * 0.38f, h * 0.12f)
-        }
-        drawPath(
-            steam1,
-            color = Color.White.copy(alpha = 0.85f),
-            style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
-        )
-
-        val steam2 = Path().apply {
-            moveTo(w * 0.50f, h * 0.34f)
-            cubicTo(w * 0.56f, h * 0.24f, w * 0.46f, h * 0.18f, w * 0.52f, h * 0.10f)
-        }
-        drawPath(
-            steam2,
-            color = Color(0xFFFDE68A).copy(alpha = 0.9f),
-            style = Stroke(width = 2.2.dp.toPx(), cap = StrokeCap.Round)
-        )
-
-        val steam3 = Path().apply {
-            moveTo(w * 0.62f, h * 0.35f)
-            cubicTo(w * 0.58f, h * 0.26f, w * 0.68f, h * 0.20f, w * 0.62f, h * 0.12f)
-        }
-        drawPath(
-            steam3,
-            color = Color.White.copy(alpha = 0.85f),
-            style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
+        Image(
+            painter = painterResource(id = R.drawable.nafi_khata_logo),
+            contentDescription = "NAFI KHATA Logo",
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .fillMaxSize()
+                .clip(RoundedCornerShape(cornerRadius))
         )
     }
 }
