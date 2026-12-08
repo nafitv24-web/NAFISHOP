@@ -76,14 +76,14 @@ fun TailorMeasurementSlipDialog(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Surface(
                             shape = CircleShape,
-                            color = EmeraldPrimary.copy(alpha = 0.15f),
+                            color = TongCrimsonPrimary.copy(alpha = 0.15f),
                             modifier = Modifier.size(40.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     Icons.Default.ContentCut,
                                     contentDescription = null,
-                                    tint = EmeraldPrimary,
+                                    tint = if (LocalIsDarkTheme.current) TongGoldLight else TongCrimsonPrimary,
                                     modifier = Modifier.size(22.dp)
                                 )
                             }
@@ -98,7 +98,7 @@ fun TailorMeasurementSlipDialog(
                             Text(
                                 text = "অর্ডার নং: ${order.orderNumber.ifBlank { "T-${order.id}" }}",
                                 style = MaterialTheme.typography.labelMedium,
-                                color = EmeraldPrimary,
+                                color = if (LocalIsDarkTheme.current) TongGoldLight else TongCrimsonPrimary,
                                 fontWeight = FontWeight.SemiBold
                             )
                         }
@@ -133,7 +133,7 @@ fun TailorMeasurementSlipDialog(
                                 text = shopName,
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
-                                color = EmeraldPrimary
+                                color = if (LocalIsDarkTheme.current) TongGoldLight else TongCrimsonPrimary
                             )
                             Text(
                                 text = "দর্জি ও সেলাই খাতা",
@@ -195,10 +195,10 @@ fun TailorMeasurementSlipDialog(
                                     Surface(
                                         shape = RoundedCornerShape(8.dp),
                                         color = when (order.status.uppercase()) {
-                                            "READY" -> EmeraldPrimary.copy(alpha = 0.15f)
-                                            "DELIVERED" -> Color.Gray.copy(alpha = 0.15f)
-                                            "CUTTING" -> AmberTertiary.copy(alpha = 0.15f)
-                                            else -> TealDarkHeader.copy(alpha = 0.15f)
+                                            "READY" -> ProfitGreen.copy(alpha = 0.16f)
+                                            "DELIVERED" -> MaterialTheme.colorScheme.outline.copy(alpha = 0.16f)
+                                            "CUTTING" -> TongGold.copy(alpha = 0.18f)
+                                            else -> TongCrimsonPrimary.copy(alpha = 0.16f)
                                         }
                                     ) {
                                         Text(
@@ -207,10 +207,10 @@ fun TailorMeasurementSlipDialog(
                                             style = MaterialTheme.typography.labelSmall,
                                             fontWeight = FontWeight.Bold,
                                             color = when (order.status.uppercase()) {
-                                                "READY" -> EmeraldPrimary
-                                                "DELIVERED" -> Color.Gray
-                                                "CUTTING" -> AmberTertiary
-                                                else -> TealDarkHeader
+                                                "READY" -> ProfitGreen
+                                                "DELIVERED" -> MaterialTheme.colorScheme.outline
+                                                "CUTTING" -> TongGoldDeep
+                                                else -> if (LocalIsDarkTheme.current) TongGoldLight else TongCrimsonPrimary
                                             }
                                         )
                                     }
@@ -239,7 +239,7 @@ fun TailorMeasurementSlipDialog(
                         text = "✂️ পোশাকের তালিকা ও মাপসমূহ:",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
-                        color = EmeraldPrimary
+                        color = if (LocalIsDarkTheme.current) TongGoldLight else TongCrimsonPrimary
                     )
 
                     Spacer(modifier = Modifier.height(8.dp))
@@ -263,7 +263,7 @@ fun TailorMeasurementSlipDialog(
                                     .padding(vertical = 4.dp),
                                 shape = RoundedCornerShape(12.dp),
                                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                                border = BorderStroke(1.dp, EmeraldPrimary.copy(alpha = 0.3f))
+                                border = BorderStroke(1.dp, TongGold.copy(alpha = 0.35f))
                             ) {
                                 Column(modifier = Modifier.padding(12.dp)) {
                                     // Garment Title & Quantity & Rate
@@ -275,13 +275,13 @@ fun TailorMeasurementSlipDialog(
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Surface(
                                                 shape = CircleShape,
-                                                color = EmeraldPrimary,
+                                                color = TongCrimsonPrimary,
                                                 modifier = Modifier.size(24.dp)
                                             ) {
                                                 Box(contentAlignment = Alignment.Center) {
                                                     Text(
                                                         text = "${index + 1}",
-                                                        color = Color.White,
+                                                        color = TongGoldLight,
                                                         fontSize = 12.sp,
                                                         fontWeight = FontWeight.Bold
                                                     )
@@ -305,7 +305,7 @@ fun TailorMeasurementSlipDialog(
                                                 text = "$currency${item.totalRate.toInt()}",
                                                 style = MaterialTheme.typography.titleSmall,
                                                 fontWeight = FontWeight.Bold,
-                                                color = EmeraldPrimary
+                                                color = if (LocalIsDarkTheme.current) TongGoldLight else TongCrimsonPrimary
                                             )
                                         }
                                     }
@@ -442,12 +442,12 @@ fun TailorMeasurementSlipDialog(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
-                                Text("অগ্রিম জমা:", style = MaterialTheme.typography.bodyMedium, color = EmeraldPrimary)
+                                Text("অগ্রিম জমা:", style = MaterialTheme.typography.bodyMedium, color = ProfitGreen)
                                 Text(
                                     "$currency${order.advancePaid.toInt()}",
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = EmeraldPrimary
+                                    color = ProfitGreen
                                 )
                             }
                             HorizontalDivider(modifier = Modifier.padding(vertical = 6.dp))
@@ -460,7 +460,7 @@ fun TailorMeasurementSlipDialog(
                                     "$currency${order.dueAmount.toInt()}",
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (order.dueAmount > 0) LossRed else EmeraldPrimary
+                                    color = if (order.dueAmount > 0) LossRed else ProfitGreen
                                 )
                             }
                         }
@@ -496,7 +496,7 @@ fun TailorMeasurementSlipDialog(
                             sendWhatsApp(context, order.customerPhone, slipText)
                         },
                         modifier = Modifier.weight(1.3f),
-                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary),
+                        colors = ButtonDefaults.buttonColors(containerColor = TongCrimsonPrimary),
                         shape = RoundedCornerShape(10.dp)
                     ) {
                         Icon(Icons.Default.Share, contentDescription = null, modifier = Modifier.size(16.dp))

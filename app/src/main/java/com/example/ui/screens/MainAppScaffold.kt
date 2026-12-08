@@ -1,7 +1,9 @@
 package com.example.ui.screens
 
 import androidx.compose.animation.*
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -11,9 +13,12 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.model.Product
@@ -22,7 +27,6 @@ import com.example.ui.components.AppNoticeDialog
 import com.example.ui.components.AppPermissionDialog
 import com.example.ui.components.AppUpdateDialog
 import com.example.ui.components.InvoiceDialog
-import com.example.ui.components.NafiShopSmallLogo
 import com.example.ui.components.NewsNoticeTickerBar
 import com.example.ui.components.PermissionHelper
 import androidx.compose.ui.platform.LocalContext
@@ -65,6 +69,7 @@ fun MainAppScaffold(
 
     val language by viewModel.language.collectAsState()
     val themeMode by viewModel.themeMode.collectAsState()
+    val isDark = LocalIsDarkTheme.current
     val shopInfo by viewModel.shopInfo.collectAsState()
     val customCategories by viewModel.customCategories.collectAsState()
     val expenseCategories by viewModel.expenseCategories.collectAsState()
@@ -91,80 +96,143 @@ fun MainAppScaffold(
     Scaffold(
         topBar = {
             Column {
-                TopAppBar(
-                    title = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            NafiShopSmallLogo(size = 36.dp)
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Column {
-                                Text(
-                                    text = if (language == "bn") currentScreen.bnTitle else currentScreen.enTitle,
-                                    style = MaterialTheme.typography.titleLarge,
-                                    fontWeight = FontWeight.Bold
+                // Signature Tong Khata Crimson-Maroon Twilight Header
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(
+                                    TongCrimsonDark,
+                                    TongCrimsonDeep,
+                                    TongCrimsonPrimary
                                 )
-                                Text(
-                                    text = shopInfo.shopName,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
-                    },
-                    actions = {
-                        // Dark / Light Mode Toggle Button
-                        IconButton(onClick = { viewModel.toggleDarkMode() }) {
-                            Icon(
-                                imageVector = if (themeMode == "DARK") Icons.Default.LightMode else Icons.Default.DarkMode,
-                                contentDescription = "Toggle Dark/Light Mode",
-                                tint = if (themeMode == "DARK") AmberTertiary else MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                        }
-
-                        // News / Notice action icon
-                        IconButton(onClick = {
-                            if (activeNotice != null) {
-                                showNoticeDetailsDialog = activeNotice
-                            } else {
-                                showAdminPanelFromTop = true
+                        )
+                ) {
+                    TopAppBar(
+                        title = {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                TongKhataEmblem(size = 38.dp)
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Column {
+                                    Text(
+                                        text = if (language == "bn") currentScreen.bnTitle else currentScreen.enTitle,
+                                        style = MaterialTheme.typography.titleLarge,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = Color.White,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Text(
+                                        text = shopInfo.shopName,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Medium,
+                                        color = TongGoldLight,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
                             }
-                        }) {
-                            BadgedBox(
-                                badge = {
-                                    if (activeNotice != null && activeNotice!!.isActive) {
-                                        Badge(containerColor = LossRed)
+                        },
+                        actions = {
+                            // Glassmorphic Dark/Light Toggle Pill (matches LoginScreen chips)
+                            Surface(
+                                shape = CircleShape,
+                                color = Color.Black.copy(alpha = 0.30f),
+                                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.22f)),
+                                modifier = Modifier
+                                    .size(36.dp)
+                                    .clip(CircleShape)
+                                    .clickable { viewModel.toggleDarkMode() }
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = if (isDark) Icons.Default.LightMode else Icons.Default.DarkMode,
+                                        contentDescription = "Toggle Dark/Light Mode",
+                                        tint = if (isDark) TongGoldLight else Color.White,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.width(6.dp))
+
+                            // Glassmorphic News / Notice Action Pill
+                            Surface(
+                                shape = CircleShape,
+                                color = Color.Black.copy(alpha = 0.30f),
+                                border = BorderStroke(
+                                    1.dp,
+                                    if (activeNotice != null && activeNotice!!.isActive) TongGold.copy(alpha = 0.7f)
+                                    else Color.White.copy(alpha = 0.22f)
+                                ),
+                                modifier = Modifier
+                                    .size(36.dp)
+                                    .clip(CircleShape)
+                                    .clickable {
+                                        if (activeNotice != null) {
+                                            showNoticeDetailsDialog = activeNotice
+                                        } else {
+                                            showAdminPanelFromTop = true
+                                        }
+                                    }
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    BadgedBox(
+                                        badge = {
+                                            if (activeNotice != null && activeNotice!!.isActive) {
+                                                Badge(containerColor = TongGold)
+                                            }
+                                        }
+                                    ) {
+                                        Icon(
+                                            Icons.Default.Campaign,
+                                            contentDescription = "News & Notice",
+                                            tint = if (activeNotice != null && activeNotice!!.isActive) TongGoldLight else Color.White,
+                                            modifier = Modifier.size(18.dp)
+                                        )
                                     }
                                 }
-                            ) {
-                                Icon(
-                                    Icons.Default.Campaign,
-                                    contentDescription = "News & Notice",
-                                    tint = if (activeNotice != null && activeNotice!!.isActive) LossRed else MaterialTheme.colorScheme.onSurfaceVariant
-                                )
                             }
-                        }
 
-                        if (currentScreen != ShopScreen.POS) {
-                            FilledTonalButton(
-                                onClick = { navigateTo(ShopScreen.POS) },
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                                shape = RoundedCornerShape(8.dp),
-                                colors = ButtonDefaults.filledTonalButtonColors(
-                                    containerColor = EmeraldPrimary.copy(alpha = 0.15f),
-                                    contentColor = EmeraldPrimary
-                                )
-                            ) {
-                                Icon(Icons.Default.AddShoppingCart, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text(if (language == "bn") "বিক্রি" else "Sale", fontWeight = FontWeight.Bold)
+                            if (currentScreen != ShopScreen.POS) {
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Surface(
+                                    onClick = { navigateTo(ShopScreen.POS) },
+                                    shape = RoundedCornerShape(20.dp),
+                                    color = TongGold,
+                                    border = BorderStroke(1.dp, TongGoldLight.copy(alpha = 0.8f)),
+                                    shadowElevation = 2.dp
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Icon(
+                                            Icons.Default.AddShoppingCart,
+                                            contentDescription = "Sale",
+                                            tint = TongCrimsonDark,
+                                            modifier = Modifier.size(15.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Text(
+                                            text = if (language == "bn") "বিক্রি" else "Sale",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = TongCrimsonDark
+                                        )
+                                    }
+                                }
                             }
                             Spacer(modifier = Modifier.width(8.dp))
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        titleContentColor = MaterialTheme.colorScheme.onSurface
+                        },
+                        colors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = Color.Transparent,
+                            titleContentColor = Color.White
+                        )
                     )
-                )
+                }
 
                 // Top Live Breaking News & Notice Ticker Bar
                 NewsNoticeTickerBar(
@@ -181,94 +249,83 @@ fun MainAppScaffold(
         },
         bottomBar = {
             Surface(
-                color = MaterialTheme.colorScheme.surface,
-                tonalElevation = 8.dp,
-                shadowElevation = 10.dp
+                color = if (isDark) TongDarkSheet else Color.White,
+                border = BorderStroke(
+                    0.8.dp,
+                    if (isDark) TongCrimsonPrimary.copy(alpha = 0.35f) else CardBorder
+                ),
+                tonalElevation = 6.dp,
+                shadowElevation = 12.dp
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .navigationBarsPadding()
-                        .height(64.dp)
-                        .padding(horizontal = 4.dp),
+                        .height(66.dp)
+                        .padding(horizontal = 6.dp),
                     horizontalArrangement = Arrangement.SpaceAround,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    val activeTint = if (isDark) TongGoldLight else TongCrimsonPrimary
+                    val activePillBg = if (isDark) TongCrimsonPrimary.copy(alpha = 0.32f) else TongCrimsonPrimary.copy(alpha = 0.10f)
+                    val inactiveTint = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B)
+
                     // 1. Dashboard / Home
                     val isHome = currentScreen == ShopScreen.DASHBOARD
-                    IconButton(
-                        onClick = { navigateTo(ShopScreen.DASHBOARD) },
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            Icon(
-                                imageVector = if (isHome) Icons.Default.Home else Icons.Default.Home,
-                                contentDescription = "Home",
-                                tint = if (isHome) EmeraldPrimary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                                modifier = Modifier.size(24.dp)
-                            )
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Text(
-                                text = if (language == "bn") "হোম" else "Home",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontSize = 10.sp,
-                                fontWeight = if (isHome) FontWeight.Bold else FontWeight.Normal,
-                                color = if (isHome) EmeraldPrimary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                            )
-                        }
-                    }
+                    TongBottomNavItem(
+                        icon = Icons.Default.Home,
+                        label = if (language == "bn") "হোম" else "Home",
+                        selected = isHome,
+                        activeTint = activeTint,
+                        inactiveTint = inactiveTint,
+                        activePillBg = activePillBg,
+                        modifier = Modifier.weight(1f),
+                        onClick = { navigateTo(ShopScreen.DASHBOARD) }
+                    )
 
                     // 2. Accounts / হিসাব
                     val isAccounts = currentScreen == ShopScreen.ACCOUNTS
-                    IconButton(
-                        onClick = { navigateTo(ShopScreen.ACCOUNTS) },
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Calculate,
-                                contentDescription = "Accounts",
-                                tint = if (isAccounts) EmeraldPrimary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                                modifier = Modifier.size(24.dp)
-                            )
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Text(
-                                text = if (language == "bn") "হিসাব" else "Accounts",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontSize = 10.sp,
-                                fontWeight = if (isAccounts) FontWeight.Bold else FontWeight.Normal,
-                                color = if (isAccounts) EmeraldPrimary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                            )
-                        }
-                    }
+                    TongBottomNavItem(
+                        icon = Icons.Default.Calculate,
+                        label = if (language == "bn") "হিসাব" else "Accounts",
+                        selected = isAccounts,
+                        activeTint = activeTint,
+                        inactiveTint = inactiveTint,
+                        activePillBg = activePillBg,
+                        modifier = Modifier.weight(1f),
+                        onClick = { navigateTo(ShopScreen.ACCOUNTS) }
+                    )
 
-                    // 3. Center Elevated Quick Sale / Scanner Button (Iconic Circle)
+                    // 3. Center Elevated Quick Sale / POS Medallion (Crimson-Maroon + Gold Ring)
                     Box(
-                        modifier = Modifier
-                            .weight(1.1f),
+                        modifier = Modifier.weight(1.1f),
                         contentAlignment = Alignment.Center
                     ) {
                         Surface(
                             onClick = { navigateTo(ShopScreen.POS) },
                             shape = CircleShape,
-                            color = TealDarkHeader,
-                            shadowElevation = 6.dp,
-                            modifier = Modifier.size(48.dp)
+                            color = Color.Transparent,
+                            border = BorderStroke(
+                                1.8.dp,
+                                Brush.linearGradient(listOf(TongGoldLight, TongGold, TongGoldLight))
+                            ),
+                            shadowElevation = 8.dp,
+                            modifier = Modifier.size(50.dp)
                         ) {
                             Box(
                                 contentAlignment = Alignment.Center,
-                                modifier = Modifier.fillMaxSize()
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(
+                                        Brush.verticalGradient(
+                                            listOf(TongCrimsonDeep, TongCrimsonDark)
+                                        )
+                                    )
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.PointOfSale,
                                     contentDescription = "POS Sale",
-                                    tint = Color.White,
+                                    tint = if (currentScreen == ShopScreen.POS) TongGoldLight else Color.White,
                                     modifier = Modifier.size(24.dp)
                                 )
                             }
@@ -277,57 +334,29 @@ fun MainAppScaffold(
 
                     // 4. Due Khata / বাকি খাতা
                     val isDue = currentScreen == ShopScreen.DUE_KHATA
-                    IconButton(
-                        onClick = { navigateTo(ShopScreen.DUE_KHATA) },
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.AccountBalanceWallet,
-                                contentDescription = "Due",
-                                tint = if (isDue) EmeraldPrimary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                                modifier = Modifier.size(24.dp)
-                            )
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Text(
-                                text = if (language == "bn") "বাকি খাতা" else "Due",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontSize = 10.sp,
-                                fontWeight = if (isDue) FontWeight.Bold else FontWeight.Normal,
-                                color = if (isDue) EmeraldPrimary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                            )
-                        }
-                    }
+                    TongBottomNavItem(
+                        icon = Icons.Default.AccountBalanceWallet,
+                        label = if (language == "bn") "বাকি খাতা" else "Due",
+                        selected = isDue,
+                        activeTint = activeTint,
+                        inactiveTint = inactiveTint,
+                        activePillBg = activePillBg,
+                        modifier = Modifier.weight(1f),
+                        onClick = { navigateTo(ShopScreen.DUE_KHATA) }
+                    )
 
                     // 5. Settings & More / মেনু
                     val isSettings = currentScreen == ShopScreen.SETTINGS
-                    IconButton(
-                        onClick = { navigateTo(ShopScreen.SETTINGS) },
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Menu,
-                                contentDescription = "Menu",
-                                tint = if (isSettings) EmeraldPrimary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                                modifier = Modifier.size(24.dp)
-                            )
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Text(
-                                text = if (language == "bn") "মেনু" else "More",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontSize = 10.sp,
-                                fontWeight = if (isSettings) FontWeight.Bold else FontWeight.Normal,
-                                color = if (isSettings) EmeraldPrimary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                            )
-                        }
-                    }
+                    TongBottomNavItem(
+                        icon = Icons.Default.Menu,
+                        label = if (language == "bn") "মেনু" else "More",
+                        selected = isSettings,
+                        activeTint = activeTint,
+                        inactiveTint = inactiveTint,
+                        activePillBg = activePillBg,
+                        modifier = Modifier.weight(1f),
+                        onClick = { navigateTo(ShopScreen.SETTINGS) }
+                    )
                 }
             }
         }
@@ -506,3 +535,50 @@ fun MainAppScaffold(
         )
     }
 }
+
+@Composable
+private fun TongBottomNavItem(
+    icon: ImageVector,
+    label: String,
+    selected: Boolean,
+    activeTint: Color,
+    inactiveTint: Color,
+    activePillBg: Color,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick)
+            .padding(vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .clip(RoundedCornerShape(12.dp))
+                .background(if (selected) activePillBg else Color.Transparent)
+                .padding(horizontal = 12.dp, vertical = 4.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = label,
+                tint = if (selected) activeTint else inactiveTint,
+                modifier = Modifier.size(21.dp)
+            )
+        }
+        Spacer(modifier = Modifier.height(2.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            fontSize = 10.sp,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+            color = if (selected) activeTint else inactiveTint,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+

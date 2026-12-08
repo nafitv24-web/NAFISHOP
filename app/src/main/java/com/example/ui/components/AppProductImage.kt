@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.SubcomposeAsyncImage
 import coil.compose.SubcomposeAsyncImageContent
 import coil.request.ImageRequest
-import com.example.ui.theme.EmeraldPrimary
+import com.example.ui.theme.TongCrimsonPrimary
 import com.example.util.ImageStorageHelper
 
 /**
@@ -78,7 +78,7 @@ fun AppProductImage(
                         CircularProgressIndicator(
                             modifier = Modifier.size(20.dp),
                             strokeWidth = 2.dp,
-                            color = EmeraldPrimary
+                            color = TongCrimsonPrimary
                         )
                     }
                 },

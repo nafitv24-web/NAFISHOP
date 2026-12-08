@@ -26,6 +26,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -73,6 +74,7 @@ fun AccountsScreen(
 
     var selectedTab by remember { mutableStateOf(initialTab) }
     var showDayEndSettleDialog by remember { mutableStateOf(false) }
+    val isDark = LocalIsDarkTheme.current
 
     Column(
         modifier = Modifier
@@ -81,8 +83,8 @@ fun AccountsScreen(
     ) {
         // Quick Header with Current Cash Balance and Tab Row
         Surface(
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 3.dp,
+            color = if (isDark) TongDarkSheet else Color.White,
+            tonalElevation = 2.dp,
             shadowElevation = 2.dp
         ) {
             Column {
@@ -90,21 +92,25 @@ fun AccountsScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(
                             modifier = Modifier
-                                .size(34.dp)
-                                .background(Color(0xFFECFDF5), CircleShape),
+                                .size(36.dp)
+                                .background(
+                                    if (isDark) TongCrimsonPrimary.copy(alpha = 0.28f) else TongCrimsonPrimary.copy(alpha = 0.12f),
+                                    CircleShape
+                                )
+                                .border(1.dp, TongGold.copy(alpha = 0.45f), CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 Icons.Default.Calculate,
                                 contentDescription = "Accounts",
-                                tint = EmeraldPrimary,
+                                tint = if (isDark) TongGoldLight else TongCrimsonPrimary,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -120,18 +126,23 @@ fun AccountsScreen(
                                 text = if (language == "bn") "নগদ, বাকি, লাভ-ক্ষতি, নোট গণক ও ক্যালকুলেটর" else "Cash, Dues, P&L, Denominations & Tools",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontSize = 10.sp,
-                                color = MaterialTheme.colorScheme.outline
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
 
                     // Live Cash Badge
+                    val isPositiveCash = shopInfo.mainBalance >= 0
                     Surface(
                         shape = RoundedCornerShape(20.dp),
-                        color = if (shopInfo.mainBalance >= 0) Color(0xFFECFDF5) else Color(0xFFFEF2F2),
-                        border = androidx.compose.foundation.BorderStroke(
+                        color = if (isDark) {
+                            if (isPositiveCash) ProfitGreen.copy(alpha = 0.16f) else LossRed.copy(alpha = 0.16f)
+                        } else {
+                            if (isPositiveCash) Color(0xFFECFDF5) else Color(0xFFFEF2F2)
+                        },
+                        border = BorderStroke(
                             1.dp,
-                            if (shopInfo.mainBalance >= 0) Color(0xFFA7F3D0) else Color(0xFFFECACA)
+                            if (isPositiveCash) ProfitGreen.copy(alpha = 0.45f) else LossRed.copy(alpha = 0.45f)
                         )
                     ) {
                         Row(
@@ -142,13 +153,13 @@ fun AccountsScreen(
                                 text = if (language == "bn") "হাতে নগদ: " else "Cash: ",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontSize = 11.sp,
-                                color = if (shopInfo.mainBalance >= 0) Color(0xFF166534) else Color(0xFF991B1B)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
                                 text = CalculationHelper.formatCurrency(shopInfo.mainBalance, currency),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.ExtraBold,
-                                color = if (shopInfo.mainBalance >= 0) EmeraldPrimary else LossRed
+                                color = if (isPositiveCash) ProfitGreen else LossRed
                             )
                         }
                     }
@@ -158,8 +169,8 @@ fun AccountsScreen(
                 ScrollableTabRow(
                     selectedTabIndex = selectedTab.ordinal,
                     edgePadding = 12.dp,
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    contentColor = EmeraldPrimary,
+                    containerColor = if (isDark) TongDarkSheet else Color.White,
+                    contentColor = if (isDark) TongGoldLight else TongCrimsonPrimary,
                     divider = { HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)) }
                 ) {
                     AccountsTab.values().forEach { tab ->
@@ -171,7 +182,11 @@ fun AccountsScreen(
                                 Text(
                                     text = if (language == "bn") tab.bnTitle else tab.enTitle,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (isSelected) EmeraldPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = if (isSelected) {
+                                        if (isDark) TongGoldLight else TongCrimsonPrimary
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    }
                                 )
                             },
                             icon = {
@@ -186,6 +201,11 @@ fun AccountsScreen(
                                 Icon(
                                     imageVector = icon,
                                     contentDescription = null,
+                                    tint = if (isSelected) {
+                                        if (isDark) TongGold else TongCrimsonPrimary
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
                                     modifier = Modifier.size(18.dp)
                                 )
                             }
@@ -303,77 +323,91 @@ fun DailyClosingTab(
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // 1. Day Closing Action Banner
+        // 1. Day Closing Action Banner (Crimson-Maroon Twilight Hero)
         item {
             Card(
-                shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF0F172A)),
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                border = BorderStroke(1.dp, TongGold.copy(alpha = 0.45f)),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column {
-                            Text(
-                                text = if (language == "bn") "আজকের ক্যাশ ড্রয়ার ও ক্লোজিং" else "Today's Cash Drawer & Closing",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(TongCrimsonDark, TongCrimsonDeep, TongCrimsonPrimary)
                             )
-                            Text(
-                                text = if (language == "bn") "দোকানের বিক্রি ও ক্যাশ গুনে দিন শেষ করুন" else "Reconcile daily sales and settle to main cash",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = Color(0xFF94A3B8)
-                            )
-                        }
-
-                        Icon(
-                            Icons.Default.Savings,
-                            contentDescription = null,
-                            tint = AmberTertiary,
-                            modifier = Modifier.size(32.dp)
                         )
-                    }
-
-                    HorizontalDivider(color = Color(0xFF334155))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Column {
-                            Text(
-                                text = if (language == "bn") "আজকের অমিলনকৃত ক্যাশ (ড্রয়ারে):" else "Unsettled Drawer Cash:",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = Color(0xFFCBD5E1)
-                            )
-                            Text(
-                                text = CalculationHelper.formatCurrency(summary.todayUnclosedCash, currency),
-                                style = MaterialTheme.typography.headlineSmall,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = Color(0xFF4ADE80)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column {
+                                Text(
+                                    text = if (language == "bn") "আজকের ক্যাশ ড্রয়ার ও ক্লোজিং" else "Today's Cash Drawer & Closing",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White
+                                )
+                                Text(
+                                    text = if (language == "bn") "দোকানের বিক্রি ও ক্যাশ গুনে দিন শেষ করুন" else "Reconcile daily sales and settle to main cash",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = TongGoldLight.copy(alpha = 0.85f)
+                                )
+                            }
+
+                            Icon(
+                                Icons.Default.Savings,
+                                contentDescription = null,
+                                tint = TongGold,
+                                modifier = Modifier.size(32.dp)
                             )
                         }
 
-                        Button(
-                            onClick = onOpenSettleDialog,
-                            shape = RoundedCornerShape(10.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
+                        HorizontalDivider(color = Color.White.copy(alpha = 0.16f))
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(Icons.Default.DoneAll, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = if (language == "bn") "দিন ক্লোজ করুন" else "Settle Day",
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 12.sp
-                            )
+                            Column {
+                                Text(
+                                    text = if (language == "bn") "আজকের অমিলনকৃত ক্যাশ (ড্রয়ারে):" else "Unsettled Drawer Cash:",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Color.White.copy(alpha = 0.8f)
+                                )
+                                Text(
+                                    text = CalculationHelper.formatCurrency(summary.todayUnclosedCash, currency),
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = TongGoldLight
+                                )
+                            }
+
+                            Button(
+                                onClick = onOpenSettleDialog,
+                                shape = RoundedCornerShape(10.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = TongGold,
+                                    contentColor = Color(0xFF1F1206)
+                                )
+                            ) {
+                                Icon(Icons.Default.DoneAll, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = if (language == "bn") "দিন ক্লোজ করুন" else "Settle Day",
+                                    fontWeight = FontWeight.ExtraBold,
+                                    fontSize = 12.sp
+                                )
+                            }
                         }
                     }
                 }
@@ -385,7 +419,7 @@ fun DailyClosingTab(
             Card(
                 shape = RoundedCornerShape(14.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                border = CardDefaults.outlinedCardBorder(),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -406,7 +440,7 @@ fun DailyClosingTab(
                             title = if (language == "bn") "মোট বিক্রি" else "Total Sales",
                             value = CalculationHelper.formatCurrency(todayGrossSales, currency),
                             sub = if (language == "bn") "নগদ: ${CalculationHelper.formatCurrency(summary.todayCashSales, currency)}" else "Cash: ${CalculationHelper.formatCurrency(summary.todayCashSales, currency)}",
-                            color = EmeraldPrimary,
+                            color = ProfitGreen,
                             bgColor = Color(0xFFECFDF5),
                             modifier = Modifier.weight(1f)
                         )
@@ -415,7 +449,7 @@ fun DailyClosingTab(
                             title = if (language == "bn") "মালের ক্রয়মূল্য" else "Product Cost",
                             value = CalculationHelper.formatCurrency(todayCost, currency),
                             sub = if (language == "bn") "কেনা দাম" else "Cost of goods",
-                            color = Color(0xFF2563EB),
+                            color = StockBlue,
                             bgColor = Color(0xFFEFF6FF),
                             modifier = Modifier.weight(1f)
                         )
@@ -436,7 +470,7 @@ fun DailyClosingTab(
                             title = if (language == "bn") "প্রকৃত নিট লাভ" else "Net Profit",
                             value = CalculationHelper.formatCurrency(todayNetProfit, currency),
                             sub = if (todayNetProfit >= 0) (if (language == "bn") "অর্জিত লাভ" else "Profit") else (if (language == "bn") "লোকসান" else "Loss"),
-                            color = if (todayNetProfit >= 0) Color(0xFF059669) else LossRed,
+                            color = if (todayNetProfit >= 0) ProfitGreen else LossRed,
                             bgColor = if (todayNetProfit >= 0) Color(0xFFECFDF5) else Color(0xFFFEF2F2),
                             modifier = Modifier.weight(1f)
                         )
@@ -453,13 +487,13 @@ fun DailyClosingTab(
                             Text(
                                 text = if (language == "bn") "আজকের বাকি আদায়" else "Today's Due Collected",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.outline
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
                                 text = CalculationHelper.formatCurrency(summary.todayCollectedDue, currency),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = EmeraldPrimary
+                                color = ProfitGreen
                             )
                         }
 
@@ -467,7 +501,7 @@ fun DailyClosingTab(
                             Text(
                                 text = if (language == "bn") "আজকের নতুন বাকি দেওয়া" else "Today's New Due Given",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.outline
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
                                 text = CalculationHelper.formatCurrency(summary.todayNewDueGiven, currency),
@@ -562,7 +596,7 @@ fun DailyClosingTab(
                                 text = CalculationHelper.formatCurrency(tx.totalAmount, currency),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = EmeraldPrimary
+                                color = ProfitGreen
                             )
                             if (tx.dueAmount > 0) {
                                 Text(
@@ -589,17 +623,31 @@ fun MetricMiniCard(
     bgColor: Color,
     modifier: Modifier = Modifier
 ) {
+    val isDark = LocalIsDarkTheme.current
     Card(
         shape = RoundedCornerShape(10.dp),
-        colors = CardDefaults.cardColors(containerColor = bgColor),
+        colors = CardDefaults.cardColors(
+            containerColor = if (isDark) color.copy(alpha = 0.14f) else bgColor
+        ),
+        border = if (isDark) BorderStroke(1.dp, color.copy(alpha = 0.28f)) else null,
         modifier = modifier
     ) {
         Column(modifier = Modifier.padding(10.dp)) {
-            Text(text = title, style = MaterialTheme.typography.labelSmall, fontSize = 11.sp, color = Color(0xFF475569))
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelSmall,
+                fontSize = 11.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             Spacer(modifier = Modifier.height(2.dp))
             Text(text = value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = color)
             Spacer(modifier = Modifier.height(1.dp))
-            Text(text = sub, style = MaterialTheme.typography.labelSmall, fontSize = 10.sp, color = Color(0xFF64748B))
+            Text(
+                text = sub,
+                style = MaterialTheme.typography.labelSmall,
+                fontSize = 10.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
@@ -613,6 +661,7 @@ fun CashCounterTab(
     currency: String,
     language: String
 ) {
+    val isDark = LocalIsDarkTheme.current
     val denominations = listOf(1000, 500, 200, 100, 50, 20, 10, 5, 2, 1)
     val noteCounts = remember { mutableStateMapOf<Int, Int>() }
     val context = LocalContext.current
@@ -656,7 +705,7 @@ fun CashCounterTab(
                             text = CalculationHelper.formatCurrency(totalCounted.toDouble(), currency),
                             style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.ExtraBold,
-                            color = EmeraldPrimary
+                            color = if (isDark) TongGoldLight else TongCrimsonPrimary
                         )
                     }
 
@@ -685,14 +734,18 @@ fun CashCounterTab(
                     // Difference Badge
                     val isMatched = Math.abs(difference) < 0.01
                     val badgeColor = when {
-                        isMatched -> Color(0xFF059669)
-                        difference > 0 -> Color(0xFF2563EB)
+                        isMatched -> ProfitGreen
+                        difference > 0 -> StockBlue
                         else -> LossRed
                     }
-                    val badgeBg = when {
-                        isMatched -> Color(0xFFECFDF5)
-                        difference > 0 -> Color(0xFFEFF6FF)
-                        else -> Color(0xFFFEF2F2)
+                    val badgeBg = if (isDark) {
+                        badgeColor.copy(alpha = 0.16f)
+                    } else {
+                        when {
+                            isMatched -> Color(0xFFECFDF5)
+                            difference > 0 -> Color(0xFFEFF6FF)
+                            else -> Color(0xFFFEF2F2)
+                        }
                     }
                     val statusText = when {
                         isMatched -> if (language == "bn") "✅ ক্যাশ মিলে গেছে" else "✅ Perfectly Matched"
@@ -703,7 +756,7 @@ fun CashCounterTab(
                     Surface(
                         color = badgeBg,
                         shape = RoundedCornerShape(8.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, badgeColor.copy(alpha = 0.3f))
+                        border = BorderStroke(1.dp, badgeColor.copy(alpha = 0.35f))
                     ) {
                         Text(
                             text = statusText,
@@ -767,7 +820,11 @@ fun CashCounterTab(
                         modifier = Modifier
                             .fillMaxWidth()
                             .background(
-                                if (count > 0) Color(0xFFF0FDF4) else Color.Transparent,
+                                if (count > 0) {
+                                    if (isDark) TongCrimsonPrimary.copy(alpha = 0.18f) else Color(0xFFFDF2F2)
+                                } else {
+                                    Color.Transparent
+                                },
                                 RoundedCornerShape(8.dp)
                             )
                             .padding(vertical = 4.dp, horizontal = 6.dp),
@@ -819,7 +876,7 @@ fun CashCounterTab(
                                 },
                                 modifier = Modifier.size(32.dp)
                             ) {
-                                Icon(Icons.Default.RemoveCircleOutline, contentDescription = "Minus", tint = Color.Gray)
+                                Icon(Icons.Default.RemoveCircleOutline, contentDescription = "Minus", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
 
                             var textVal by remember(count) { mutableStateOf(if (count > 0) count.toString() else "") }
@@ -844,7 +901,11 @@ fun CashCounterTab(
                                 onClick = { noteCounts[denom] = count + 1 },
                                 modifier = Modifier.size(32.dp)
                             ) {
-                                Icon(Icons.Default.AddCircleOutline, contentDescription = "Plus", tint = EmeraldPrimary)
+                                Icon(
+                                    Icons.Default.AddCircleOutline,
+                                    contentDescription = "Plus",
+                                    tint = if (isDark) TongGoldLight else TongCrimsonPrimary
+                                )
                             }
                         }
 
@@ -853,7 +914,11 @@ fun CashCounterTab(
                             text = "= ৳$subtotal",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
-                            color = if (subtotal > 0) EmeraldPrimary else Color.Gray,
+                            color = if (subtotal > 0) {
+                                if (isDark) TongGoldLight else TongCrimsonPrimary
+                            } else {
+                                MaterialTheme.colorScheme.outline
+                            },
                             modifier = Modifier.width(90.dp),
                             textAlign = TextAlign.End
                         )
@@ -933,6 +998,7 @@ fun AccountsCalculatorTab(
     language: String,
     currency: String
 ) {
+    val isDark = LocalIsDarkTheme.current
     val context = LocalContext.current
     var display by remember { mutableStateOf("0") }
     var expression by remember { mutableStateOf("") }
@@ -967,11 +1033,17 @@ fun AccountsCalculatorTab(
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        // Display Screen Card
+        // Display Screen Card (Crimson Twilight)
         Card(
             shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFF0F172A)),
-            modifier = Modifier.fillMaxWidth()
+            colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+            border = BorderStroke(1.dp, TongGold.copy(alpha = 0.45f)),
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    Brush.verticalGradient(listOf(TongCrimsonDark, TongDarkBg)),
+                    RoundedCornerShape(16.dp)
+                )
         ) {
             Column(
                 modifier = Modifier
@@ -1122,7 +1194,7 @@ fun AccountsCalculatorTab(
                             Text(
                                 text = if (language == "bn") "মোট: $currency$display" else "Total: $currency$display",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = EmeraldPrimary,
+                                color = TongGoldLight,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 11.sp
                             )
@@ -1196,9 +1268,9 @@ fun AccountsCalculatorTab(
                             contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
                             modifier = Modifier.height(28.dp)
                         ) {
-                            Icon(Icons.Default.ContentCopy, contentDescription = null, tint = EmeraldPrimary, modifier = Modifier.size(13.dp))
+                            Icon(Icons.Default.ContentCopy, contentDescription = null, tint = TongGoldLight, modifier = Modifier.size(13.dp))
                             Spacer(modifier = Modifier.width(3.dp))
-                            Text(if (language == "bn") "কপি" else "Copy", color = EmeraldPrimary, fontSize = 11.sp)
+                            Text(if (language == "bn") "কপি" else "Copy", color = TongGoldLight, fontSize = 11.sp)
                         }
                     }
                 }
@@ -1231,15 +1303,15 @@ fun AccountsCalculatorTab(
                         val isOp = btn in listOf("÷", "×", "-", "+", "=")
                         val isSpecial = btn in listOf("C", "⌫", "%")
                         val btnColor = when {
-                            btn == "=" -> EmeraldPrimary
-                            isOp -> Color(0xFF1E293B)
-                            isSpecial -> Color(0xFFF1F5F9)
+                            btn == "=" -> TongCrimsonPrimary
+                            isOp -> if (isDark) TongCrimsonDark else TongCrimsonDeep
+                            isSpecial -> if (isDark) TongDarkBorder else TongLightSoft
                             else -> MaterialTheme.colorScheme.surface
                         }
                         val textColor = when {
-                            btn == "=" -> Color.White
-                            isOp -> EmeraldPrimary
-                            isSpecial -> LossRed
+                            btn == "=" -> TongGoldLight
+                            isOp -> TongGoldLight
+                            isSpecial -> if (isDark) TongCrimsonSoftRose else LossRed
                             else -> MaterialTheme.colorScheme.onSurface
                         }
 
@@ -1524,12 +1596,12 @@ fun AccountsCalculatorTab(
                                             if (item.entries.size > 1) {
                                                 Surface(
                                                     shape = RoundedCornerShape(4.dp),
-                                                    color = EmeraldPrimary.copy(alpha = 0.15f)
+                                                    color = TongCrimsonPrimary.copy(alpha = 0.16f)
                                                 ) {
                                                     Text(
                                                         text = if (language == "bn") "${item.entries.size}টি এন্ট্রি" else "${item.entries.size} entries",
                                                         style = MaterialTheme.typography.labelSmall,
-                                                        color = EmeraldPrimary,
+                                                        color = if (isDark) TongGoldLight else TongCrimsonPrimary,
                                                         modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
                                                         fontWeight = FontWeight.Bold,
                                                         fontSize = 9.sp
@@ -1696,6 +1768,7 @@ fun DuesSummaryTab(
     language: String,
     onNavigateToDue: (() -> Unit)?
 ) {
+    val isDark = LocalIsDarkTheme.current
     val totalCustomerDue = remember(customers) { customers.filter { it.totalDue > 0.0 }.sumOf { it.totalDue } }
     val debtorsCount = remember(customers) { customers.count { it.totalDue > 0.0 } }
     val totalCollected = remember(dueLogs) { dueLogs.filter { it.type == "DUE_COLLECTED" }.sumOf { it.amount } }
@@ -1714,7 +1787,7 @@ fun DuesSummaryTab(
             Card(
                 shape = RoundedCornerShape(14.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+                border = CardDefaults.outlinedCardBorder(),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
@@ -1744,7 +1817,7 @@ fun DuesSummaryTab(
                             title = if (language == "bn") "মোট আদায়কৃত বাকি" else "Total Collected",
                             value = CalculationHelper.formatCurrency(totalCollected, currency),
                             sub = if (language == "bn") "খাতায় মোট জমা" else "Total deposited",
-                            color = EmeraldPrimary,
+                            color = ProfitGreen,
                             bgColor = Color(0xFFECFDF5),
                             modifier = Modifier.weight(1f)
                         )
@@ -1761,7 +1834,7 @@ fun DuesSummaryTab(
                             Text(
                                 text = if (language == "bn") "মোট বাকির পরিমাণ:" else "Outstanding Due:",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.outline
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
                                 text = CalculationHelper.formatCurrency(totalCustomerDue, currency),
@@ -1775,11 +1848,11 @@ fun DuesSummaryTab(
                             Button(
                                 onClick = onNavigateToDue,
                                 shape = RoundedCornerShape(10.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = DueOrange)
+                                colors = ButtonDefaults.buttonColors(containerColor = TongCrimsonPrimary)
                             ) {
                                 Icon(Icons.Default.AccountBalanceWallet, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text(if (language == "bn") "বাকি খাতা খুলুন" else "Open Due Khata")
+                                Text(if (language == "bn") "বাকি খাতা খুলুন" else "Open Due Khata", fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -1813,7 +1886,10 @@ fun DuesSummaryTab(
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFFF0FDF4))
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (isDark) ProfitGreen.copy(alpha = 0.14f) else Color(0xFFF0FDF4)
+                    ),
+                    border = if (isDark) BorderStroke(1.dp, ProfitGreen.copy(alpha = 0.3f)) else null
                 ) {
                     Column(
                         modifier = Modifier
@@ -1821,13 +1897,13 @@ fun DuesSummaryTab(
                             .padding(24.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Icon(Icons.Default.CheckCircle, contentDescription = null, tint = EmeraldPrimary, modifier = Modifier.size(36.dp))
+                        Icon(Icons.Default.CheckCircle, contentDescription = null, tint = ProfitGreen, modifier = Modifier.size(36.dp))
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = if (language == "bn") "দোকানে কোনো বকেয়া বাকি নেই! হিসাব চমৎকার পরিষ্কার।" else "No outstanding customer dues!",
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF166534)
+                            color = ProfitGreen
                         )
                     }
                 }
@@ -1852,7 +1928,10 @@ fun DuesSummaryTab(
                             Box(
                                 modifier = Modifier
                                     .size(38.dp)
-                                    .background(Color(0xFFFFF7ED), CircleShape),
+                                    .background(
+                                        if (isDark) DueOrange.copy(alpha = 0.18f) else Color(0xFFFFF7ED),
+                                        CircleShape
+                                    ),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(

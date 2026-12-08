@@ -49,34 +49,39 @@ fun NewsNoticeTickerBar(
         label = "liveAlpha"
     )
 
+    val isDark = LocalIsDarkTheme.current
     val hasActiveNotice = activeNotice != null && activeNotice.isActive
 
     val (badgeBg, badgeText, badgeIcon, barBg) = when (activeNotice?.type) {
         "ALERT" -> Quad(
-            Color(0xFFDC2626),
+            TongCrimsonBright,
             if (language == "bn") "জরুরী সতর্কবার্তা" else "ALERT",
             Icons.Default.Warning,
-            Color(0xFFFEF2F2)
+            if (isDark) Color(0xFF2A0C10) else Color(0xFFFEF2F2)
         )
         "OFFER" -> Quad(
-            Color(0xFFD97706),
+            TongGold,
             if (language == "bn") "অফার ও ছাড়" else "OFFER",
             Icons.Default.LocalOffer,
-            Color(0xFFFFFBEB)
+            if (isDark) Color(0xFF241A08) else Color(0xFFFFFBEB)
         )
         "FEATURE" -> Quad(
-            Color(0xFF4F46E5),
+            Color(0xFF6366F1),
             if (language == "bn") "নতুন ফিচার" else "UPDATE",
             Icons.Default.Star,
-            Color(0xFFEEF2FF)
+            if (isDark) Color(0xFF161830) else Color(0xFFEEF2FF)
         )
         else -> Quad(
-            Color(0xFFE11D48),
+            TongCrimsonPrimary,
             if (language == "bn") "নিউজ নোটিশ" else "NEWS",
             Icons.Default.Campaign,
-            Color(0xFFFFF1F2)
+            if (isDark) Color(0xFF210B10) else Color(0xFFFFF5F5)
         )
     }
+
+    val barTextColor = if (isDark) Color(0xFFF8FAFC) else Color(0xFF1E293B)
+    val borderTint = if (activeNotice?.type == "OFFER") TongGold.copy(alpha = 0.35f)
+                     else TongCrimsonPrimary.copy(alpha = if (isDark) 0.45f else 0.18f)
 
     Surface(
         modifier = Modifier
@@ -89,7 +94,8 @@ fun NewsNoticeTickerBar(
                 }
             },
         color = barBg,
-        tonalElevation = 2.dp,
+        border = androidx.compose.foundation.BorderStroke(0.5.dp, borderTint),
+        tonalElevation = 1.dp,
         shadowElevation = 1.dp
     ) {
         Row(
@@ -100,19 +106,20 @@ fun NewsNoticeTickerBar(
         ) {
             // Live / News Badge with blinking indicator
             Surface(
-                shape = RoundedCornerShape(6.dp),
+                shape = RoundedCornerShape(8.dp),
                 color = badgeBg,
-                modifier = Modifier.clip(RoundedCornerShape(6.dp))
+                border = androidx.compose.foundation.BorderStroke(0.8.dp, TongGoldLight.copy(alpha = 0.45f)),
+                modifier = Modifier.clip(RoundedCornerShape(8.dp))
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(
                         modifier = Modifier
                             .size(7.dp)
                             .clip(CircleShape)
-                            .background(Color.White.copy(alpha = alphaAnim))
+                            .background(TongGoldLight.copy(alpha = alphaAnim))
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
@@ -120,7 +127,7 @@ fun NewsNoticeTickerBar(
                         color = Color.White,
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 11.sp
+                        fontSize = 10.5.sp
                     )
                 }
             }
@@ -141,7 +148,7 @@ fun NewsNoticeTickerBar(
             Text(
                 text = newsText,
                 style = MaterialTheme.typography.bodySmall,
-                color = Color(0xFF1E293B),
+                color = barTextColor,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Clip,
@@ -157,25 +164,29 @@ fun NewsNoticeTickerBar(
 
             // Tap to view / open button
             Surface(
-                shape = RoundedCornerShape(4.dp),
-                color = badgeBg.copy(alpha = 0.12f),
-                modifier = Modifier.clip(RoundedCornerShape(4.dp))
+                shape = RoundedCornerShape(6.dp),
+                color = if (isDark) TongGold.copy(alpha = 0.18f) else badgeBg.copy(alpha = 0.12f),
+                border = androidx.compose.foundation.BorderStroke(
+                    0.8.dp,
+                    if (isDark) TongGold.copy(alpha = 0.4f) else badgeBg.copy(alpha = 0.25f)
+                ),
+                modifier = Modifier.clip(RoundedCornerShape(6.dp))
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                    modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         text = if (language == "bn") "দেখুন" else "View",
                         style = MaterialTheme.typography.labelSmall,
-                        color = badgeBg,
+                        color = if (isDark) TongGoldLight else badgeBg,
                         fontWeight = FontWeight.Bold,
                         fontSize = 10.sp
                     )
                     Icon(
                         Icons.Default.ChevronRight,
                         contentDescription = "View",
-                        tint = badgeBg,
+                        tint = if (isDark) TongGoldLight else badgeBg,
                         modifier = Modifier.size(12.dp)
                     )
                 }

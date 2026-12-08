@@ -25,6 +25,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -58,6 +59,7 @@ fun SettingsScreen(
     val shopInfo by viewModel.shopInfo.collectAsState()
     val language by viewModel.language.collectAsState()
     val themeMode by viewModel.themeMode.collectAsState()
+    val isDark = LocalIsDarkTheme.current
     val isSyncing by viewModel.isSyncing.collectAsState()
     val syncMessage by viewModel.syncMessage.collectAsState()
     val autoBackupStatus by viewModel.autoBackupStatus.collectAsState()
@@ -131,47 +133,62 @@ fun SettingsScreen(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // 1. Shop Profile Card
+        // 1. Shop Profile Card (Crimson-Maroon Twilight Hero)
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = CardDefaults.outlinedCardBorder()
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                border = BorderStroke(1.dp, TongGold.copy(alpha = 0.48f))
             ) {
-                Column(modifier = Modifier.padding(18.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            NafiShopLogoBadge(size = 50.dp)
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Column {
-                                Text(
-                                    text = shopInfo.shopName,
-                                    style = MaterialTheme.typography.titleLarge,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Text(
-                                    text = "${shopInfo.ownerName} • ${shopInfo.phone}",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.outline
-                                )
-                                if (shopInfo.address.isNotBlank()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(TongCrimsonDark, TongCrimsonDeep, TongCrimsonPrimary)
+                            )
+                        )
+                ) {
+                    Column(modifier = Modifier.padding(18.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                                NafiShopLogoBadge(size = 52.dp)
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Column {
                                     Text(
-                                        text = shopInfo.address,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = Color(0xFF64748B)
+                                        text = shopInfo.shopName,
+                                        style = MaterialTheme.typography.titleLarge,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = Color.White
                                     )
+                                    Text(
+                                        text = "${shopInfo.ownerName} • ${shopInfo.phone}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = TongGoldLight.copy(alpha = 0.9f)
+                                    )
+                                    if (shopInfo.address.isNotBlank()) {
+                                        Text(
+                                            text = shopInfo.address,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = Color.White.copy(alpha = 0.75f)
+                                        )
+                                    }
                                 }
                             }
-                        }
 
-                        IconButton(onClick = { showEditProfileDialog = true }) {
-                            Icon(Icons.Default.Edit, contentDescription = "Edit Profile", tint = MaterialTheme.colorScheme.primary)
+                            IconButton(
+                                onClick = { showEditProfileDialog = true },
+                                modifier = Modifier
+                                    .size(38.dp)
+                                    .background(Color.White.copy(alpha = 0.14f), CircleShape)
+                            ) {
+                                Icon(Icons.Default.Edit, contentDescription = "Edit Profile", tint = TongGoldLight)
+                            }
                         }
                     }
                 }
@@ -191,7 +208,7 @@ fun SettingsScreen(
                         text = if (language == "bn") "ব্যবসার হিসাব ও রিপোর্ট" else "Accounts & Reports",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = EmeraldPrimary
+                        color = if (isDark) TongGoldLight else TongCrimsonPrimary
                     )
 
                     Spacer(modifier = Modifier.height(10.dp))
@@ -200,21 +217,21 @@ fun SettingsScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(RoundedCornerShape(12.dp))
                             .clickable { onNavigateToTailor?.invoke() }
-                            .background(Color(0xFFF0FDF4))
+                            .background(if (isDark) TongCrimsonPrimary.copy(alpha = 0.16f) else Color(0xFFFFF5F5))
                             .padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                             Box(
                                 modifier = Modifier
-                                    .size(36.dp)
-                                    .background(EmeraldPrimary, CircleShape),
+                                    .size(38.dp)
+                                    .background(TongCrimsonPrimary, CircleShape),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Icon(Icons.Default.Straighten, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+                                Icon(Icons.Default.Straighten, contentDescription = null, tint = TongGoldLight, modifier = Modifier.size(20.dp))
                             }
                             Spacer(modifier = Modifier.width(12.dp))
                             Column {
@@ -223,31 +240,31 @@ fun SettingsScreen(
                                         text = if (language == "bn") "দর্জি ও জামার মাপ খাতা" else "Tailor & Measurements",
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.Bold,
-                                        color = Color(0xFF065F46)
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Surface(
                                         shape = RoundedCornerShape(4.dp),
-                                        color = EmeraldPrimary
+                                        color = TongGold
                                     ) {
                                         Text(
                                             text = if (language == "bn") "নতুন" else "NEW",
                                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
                                             fontSize = 9.sp,
-                                            color = Color.White,
-                                            fontWeight = FontWeight.Bold
+                                            color = Color(0xFF1F1206),
+                                            fontWeight = FontWeight.ExtraBold
                                         )
                                     }
                                 }
                                 Text(
                                     text = if (language == "bn") "কামিজ, সেলোয়ার, ফ্রক, পেটিকোট, ব্লাউজ ইত্যাদির মাপ ও অর্ডার" else "Kamiz, Salwar, Frock, Petticoat, Blouse & orders",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = Color(0xFF047857),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     fontSize = 11.sp
                                 )
                             }
                         }
-                        Icon(Icons.Default.ChevronRight, contentDescription = null, tint = EmeraldPrimary)
+                        Icon(Icons.Default.ChevronRight, contentDescription = null, tint = if (isDark) TongGoldLight else TongCrimsonPrimary)
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))
@@ -255,18 +272,18 @@ fun SettingsScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(RoundedCornerShape(12.dp))
                             .clickable { onNavigateToAccounts?.invoke() }
-                            .background(Color(0xFFECFDF5))
+                            .background(if (isDark) TongGold.copy(alpha = 0.14f) else Color(0xFFFFFBEB))
                             .padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                             Box(
                                 modifier = Modifier
-                                    .size(36.dp)
-                                    .background(EmeraldPrimary, CircleShape),
+                                    .size(38.dp)
+                                    .background(TongGoldDeep, CircleShape),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(Icons.Default.Calculate, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
@@ -277,17 +294,17 @@ fun SettingsScreen(
                                     text = if (language == "bn") "দোকানের হিসাব নিকাশ (Accounts)" else "Shop Master Accounts",
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF065F46)
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
                                     text = if (language == "bn") "ক্যাশ খাতা, দৈনিক হিসাব, নোট গণক ও ক্যালকুলেটর" else "Cash book, closing, denominations & calculator",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = Color(0xFF047857),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     fontSize = 11.sp
                                 )
                             }
                         }
-                        Icon(Icons.Default.ChevronRight, contentDescription = null, tint = EmeraldPrimary)
+                        Icon(Icons.Default.ChevronRight, contentDescription = null, tint = if (isDark) TongGoldLight else TongGoldDeep)
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))
@@ -295,18 +312,18 @@ fun SettingsScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
+                            .clip(RoundedCornerShape(12.dp))
                             .clickable { onNavigateToReports?.invoke() }
-                            .background(Color(0xFFFAF5FF))
+                            .background(if (isDark) ProfitGreen.copy(alpha = 0.14f) else Color(0xFFECFDF5))
                             .padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                             Box(
                                 modifier = Modifier
-                                    .size(36.dp)
-                                    .background(Color(0xFF7C3AED), CircleShape),
+                                    .size(38.dp)
+                                    .background(ProfitGreen, CircleShape),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(Icons.Default.Assessment, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
@@ -317,17 +334,17 @@ fun SettingsScreen(
                                     text = if (language == "bn") "লাভ-ক্ষতি ও পূর্ণাঙ্গ রিপোর্ট" else "Profit & Loss Reports",
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF5B21B6)
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
                                     text = if (language == "bn") "দৈনিক, মাসিক ও বার্ষিক আর্থিক রিপোর্ট" else "Daily, monthly & yearly reports",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = Color(0xFF6D28D9),
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     fontSize = 11.sp
                                 )
                             }
                         }
-                        Icon(Icons.Default.ChevronRight, contentDescription = null, tint = Color(0xFF7C3AED))
+                        Icon(Icons.Default.ChevronRight, contentDescription = null, tint = ProfitGreen)
                     }
                 }
             }
@@ -477,7 +494,7 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.CloudUpload, contentDescription = null, tint = EmeraldPrimary, modifier = Modifier.size(24.dp))
+                            Icon(Icons.Default.CloudUpload, contentDescription = null, tint = if (isDark) TongGoldLight else TongCrimsonPrimary, modifier = Modifier.size(24.dp))
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = if (language == "bn") "গুগল ক্লাউড ও অটো ব্যাকআপ" else "Google Cloud & Auto Backup",
@@ -488,8 +505,8 @@ fun SettingsScreen(
                         }
                         Surface(
                             shape = RoundedCornerShape(50),
-                            color = Color(0xFFDCFCE7),
-                            border = CardDefaults.outlinedCardBorder()
+                            color = if (isDark) ProfitGreen.copy(alpha = 0.16f) else Color(0xFFDCFCE7),
+                            border = BorderStroke(1.dp, ProfitGreen.copy(alpha = 0.4f))
                         ) {
                             Text(
                                 text = if (language == "bn") "সুরক্ষিত" else "Protected",
@@ -507,7 +524,7 @@ fun SettingsScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(Color(0xFFF8FAFC), RoundedCornerShape(12.dp))
+                            .background(if (isDark) TongDarkBg else Color(0xFFF8FAFC), RoundedCornerShape(12.dp))
                             .clickable { showEditProfileDialog = true }
                             .padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -515,13 +532,17 @@ fun SettingsScreen(
                         Box(
                             modifier = Modifier
                                 .size(40.dp)
-                                .background(if (shopInfo.userEmail.isNotBlank()) Color(0xFFDCFCE7) else Color(0xFFE2E8F0), CircleShape),
+                                .background(
+                                    if (shopInfo.userEmail.isNotBlank()) ProfitGreen.copy(alpha = 0.18f)
+                                    else MaterialTheme.colorScheme.surfaceVariant,
+                                    CircleShape
+                                ),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 if (shopInfo.userEmail.isNotBlank()) Icons.Default.Mail else Icons.Default.AccountCircle,
                                 contentDescription = null,
-                                tint = if (shopInfo.userEmail.isNotBlank()) ProfitGreen else Color(0xFF475569),
+                                tint = if (shopInfo.userEmail.isNotBlank()) ProfitGreen else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(24.dp)
                             )
                         }
@@ -531,7 +552,7 @@ fun SettingsScreen(
                                 text = if (shopInfo.userEmail.isNotBlank()) shopInfo.userEmail else (if (language == "bn") "আপনার জিমেইল অ্যাকাউন্ট যুক্ত করুন" else "Add your Gmail Account"),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = if (shopInfo.userEmail.isNotBlank()) Color(0xFF1E293B) else MaterialTheme.colorScheme.primary
+                                color = if (shopInfo.userEmail.isNotBlank()) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary
                             )
                             Text(
                                 text = if (shopInfo.lastBackupDate.isNotEmpty()) {
@@ -540,7 +561,7 @@ fun SettingsScreen(
                                     if (language == "bn") "ট্যাপ করে নিজস্ব জিমেইল সেট করুন" else "Tap to set your Gmail address"
                                 },
                                 style = MaterialTheme.typography.labelSmall,
-                                color = if (shopInfo.lastBackupDate.isNotEmpty()) ProfitGreen else Color(0xFF64748B),
+                                color = if (shopInfo.lastBackupDate.isNotEmpty()) ProfitGreen else MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontWeight = FontWeight.SemiBold
                             )
                         }
@@ -556,11 +577,17 @@ fun SettingsScreen(
 
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    // HERO: Google Drive Cloud Backup & Restore Card (Primary Cloud Solution)
+                    // HERO: Google Drive Cloud Backup & Restore Card (Crimson Twilight Card)
                     Surface(
                         shape = RoundedCornerShape(16.dp),
-                        color = Color(0xFF0F172A),
-                        modifier = Modifier.fillMaxWidth()
+                        color = Color.Transparent,
+                        border = BorderStroke(1.dp, TongGold.copy(alpha = 0.4f)),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(
+                                Brush.verticalGradient(listOf(TongCrimsonDark, TongDarkBg)),
+                                RoundedCornerShape(16.dp)
+                            )
                     ) {
                         Column(
                             modifier = Modifier.padding(16.dp),
@@ -575,7 +602,7 @@ fun SettingsScreen(
                                     Icon(
                                         Icons.Default.CloudUpload,
                                         contentDescription = null,
-                                        tint = Color(0xFF38BDF8),
+                                        tint = TongGoldLight,
                                         modifier = Modifier.size(24.dp)
                                     )
                                     Spacer(modifier = Modifier.width(10.dp))
@@ -589,7 +616,7 @@ fun SettingsScreen(
                                         Text(
                                             text = if (language == "bn") "মোবাইল পরিবর্তন করলেও সব ডাটা ফেরত পান" else "Recover all data anytime when changing phone",
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = Color(0xFF94A3B8),
+                                            color = Color.White.copy(alpha = 0.72f),
                                             fontSize = 11.sp
                                         )
                                     }
@@ -597,12 +624,13 @@ fun SettingsScreen(
 
                                 Surface(
                                     shape = RoundedCornerShape(20.dp),
-                                    color = Color(0xFF38BDF8).copy(alpha = 0.2f)
-                                 ) {
+                                    color = TongGold.copy(alpha = 0.2f),
+                                    border = BorderStroke(1.dp, TongGold.copy(alpha = 0.4f))
+                                ) {
                                     Text(
                                         text = "Google Drive",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = Color(0xFF38BDF8),
+                                        color = TongGoldLight,
                                         fontWeight = FontWeight.Bold,
                                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                                     )
@@ -612,7 +640,7 @@ fun SettingsScreen(
                             // Real-time Auto-Sync Status
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
-                                color = Color(0xFF1E293B),
+                                color = Color.White.copy(alpha = 0.08f),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Row(
@@ -624,14 +652,14 @@ fun SettingsScreen(
                                         Icon(
                                             Icons.Default.Sync,
                                             contentDescription = null,
-                                            tint = EmeraldPrimary,
+                                            tint = TongGold,
                                             modifier = Modifier.size(16.dp)
                                         )
                                         Spacer(modifier = Modifier.width(6.dp))
                                         Text(
                                             text = if (language == "bn") "রিয়েল-টাইম অটো ব্যাকআপ:" else "Real-time Auto Backup:",
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = Color(0xFF94A3B8),
+                                            color = Color.White.copy(alpha = 0.78f),
                                             fontWeight = FontWeight.Bold
                                         )
                                     }
@@ -661,7 +689,7 @@ fun SettingsScreen(
                                         modifier = Modifier.weight(1f),
                                         enabled = !isSyncing,
                                         shape = RoundedCornerShape(12.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
+                                        colors = ButtonDefaults.buttonColors(containerColor = TongCrimsonPrimary)
                                     ) {
                                         Icon(Icons.Default.Mail, contentDescription = null, modifier = Modifier.size(18.dp))
                                         Spacer(modifier = Modifier.width(6.dp))
@@ -681,8 +709,8 @@ fun SettingsScreen(
                                         enabled = !isSyncing,
                                         shape = RoundedCornerShape(12.dp),
                                         colors = ButtonDefaults.filledTonalButtonColors(
-                                            containerColor = StockBlue,
-                                            contentColor = Color.White
+                                            containerColor = TongGold,
+                                            contentColor = Color(0xFF1F1206)
                                         )
                                     ) {
                                         Icon(Icons.Default.CloudUpload, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -690,7 +718,7 @@ fun SettingsScreen(
                                         Text(
                                             text = if (language == "bn") "ড্রাইভে সেভ করুন" else "Save to Drive",
                                             style = MaterialTheme.typography.labelMedium,
-                                            fontWeight = FontWeight.Bold
+                                            fontWeight = FontWeight.ExtraBold
                                         )
                                     }
                                 }
@@ -708,9 +736,9 @@ fun SettingsScreen(
                                     enabled = !isSyncing,
                                     shape = RoundedCornerShape(12.dp),
                                     colors = ButtonDefaults.outlinedButtonColors(
-                                        contentColor = Color(0xFF38BDF8)
+                                        contentColor = TongGoldLight
                                     ),
-                                    border = BorderStroke(1.dp, Color(0xFF38BDF8).copy(alpha = 0.5f))
+                                    border = BorderStroke(1.dp, TongGold.copy(alpha = 0.55f))
                                 ) {
                                     Icon(Icons.Default.CloudDownload, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(modifier = Modifier.width(8.dp))
@@ -724,14 +752,14 @@ fun SettingsScreen(
 
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
-                                color = Color(0xFF1E293B),
+                                color = Color.White.copy(alpha = 0.08f),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Row(
                                     modifier = Modifier.padding(10.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Icon(Icons.Default.VerifiedUser, contentDescription = null, tint = EmeraldPrimary, modifier = Modifier.size(18.dp))
+                                    Icon(Icons.Default.VerifiedUser, contentDescription = null, tint = TongGoldLight, modifier = Modifier.size(18.dp))
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
                                         text = if (language == "bn")
@@ -739,7 +767,7 @@ fun SettingsScreen(
                                         else
                                             "Data is saved directly to your personal Gmail and Google Drive. 100% private, secure and permanently under your control.",
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = Color(0xFFCBD5E1),
+                                        color = Color.White.copy(alpha = 0.85f),
                                         fontSize = 12.sp
                                     )
                                 }
@@ -756,14 +784,14 @@ fun SettingsScreen(
                         ) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(18.dp),
-                                color = EmeraldPrimary,
+                                color = if (isDark) TongGoldLight else TongCrimsonPrimary,
                                 strokeWidth = 2.dp
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = syncMessage ?: (if (language == "bn") "গুগল ড্রাইভ সিঙ্ক হচ্ছে..." else "Syncing with Google Drive..."),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = EmeraldPrimary
+                                color = if (isDark) TongGoldLight else TongCrimsonPrimary
                             )
                         }
                     }
@@ -789,13 +817,13 @@ fun SettingsScreen(
                             Box(
                                 modifier = Modifier
                                     .size(36.dp)
-                                    .background(EmeraldPrimary.copy(alpha = 0.15f), CircleShape),
+                                    .background(TongCrimsonPrimary.copy(alpha = 0.16f), CircleShape),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     Icons.Default.AdminPanelSettings,
                                     contentDescription = null,
-                                    tint = EmeraldPrimary,
+                                    tint = if (isDark) TongGoldLight else TongCrimsonPrimary,
                                     modifier = Modifier.size(20.dp)
                                 )
                             }
@@ -817,7 +845,11 @@ fun SettingsScreen(
 
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = if (isUpdateAvailable) Color(0xFFFEF3C7) else Color(0xFFDCFCE7)
+                            color = if (isDark) {
+                                if (isUpdateAvailable) TongGold.copy(alpha = 0.18f) else ProfitGreen.copy(alpha = 0.18f)
+                            } else {
+                                if (isUpdateAvailable) Color(0xFFFEF3C7) else Color(0xFFDCFCE7)
+                            }
                         ) {
                             Text(
                                 text = "v${viewModel.currentAppVersion}",
@@ -842,7 +874,7 @@ fun SettingsScreen(
                                 modifier = Modifier.padding(8.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(Icons.Default.Campaign, contentDescription = null, tint = EmeraldPrimary, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Default.Campaign, contentDescription = null, tint = if (isDark) TongGoldLight else TongCrimsonPrimary, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
@@ -855,7 +887,7 @@ fun SettingsScreen(
                                 Text(
                                     text = if (language == "bn") "দেখুন" else "View",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = EmeraldPrimary,
+                                    color = if (isDark) TongGoldLight else TongCrimsonPrimary,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -873,7 +905,7 @@ fun SettingsScreen(
                             onClick = { showAdminPanelDialog = true },
                             modifier = Modifier.weight(1.1f),
                             shape = RoundedCornerShape(10.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
+                            colors = ButtonDefaults.buttonColors(containerColor = TongCrimsonPrimary)
                         ) {
                             Icon(Icons.Default.Security, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
@@ -954,7 +986,7 @@ fun SettingsScreen(
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(10.dp)
                         ) {
-                            Icon(Icons.Default.SaveAlt, contentDescription = null, modifier = Modifier.size(18.dp), tint = EmeraldPrimary)
+                            Icon(Icons.Default.SaveAlt, contentDescription = null, modifier = Modifier.size(18.dp), tint = if (isDark) TongGoldLight else TongCrimsonPrimary)
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(if (language == "bn") "JSON ফাইল সেভ" else "Save JSON File", style = MaterialTheme.typography.labelMedium)
                         }
@@ -1037,7 +1069,7 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.SettingsBackupRestore, contentDescription = null, tint = EmeraldPrimary, modifier = Modifier.size(26.dp))
+                            Icon(Icons.Default.SettingsBackupRestore, contentDescription = null, tint = if (isDark) TongGoldLight else TongCrimsonPrimary, modifier = Modifier.size(26.dp))
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = if (language == "bn") "ডাটা ফিরিয়ে আনুন (Restore Data)" else "Restore Data",
@@ -1052,8 +1084,8 @@ fun SettingsScreen(
 
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = Color(0xFFEFF6FF),
-                        border = CardDefaults.outlinedCardBorder()
+                        color = if (isDark) StockBlue.copy(alpha = 0.14f) else Color(0xFFEFF6FF),
+                        border = BorderStroke(1.dp, StockBlue.copy(alpha = 0.3f))
                     ) {
                         Row(
                             modifier = Modifier.padding(10.dp),
@@ -1067,7 +1099,7 @@ fun SettingsScreen(
                                 else
                                     "To restore all products, customers, transactions and settings after re-installing the app or on a new phone, pick your backup file (.json or .db).",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color(0xFF1E3A8A)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
@@ -1079,7 +1111,7 @@ fun SettingsScreen(
                         onClick = { pickRestoreFileLauncher.launch("*/*") },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
+                        colors = ButtonDefaults.buttonColors(containerColor = TongCrimsonPrimary)
                     ) {
                         Icon(Icons.Default.FolderOpen, contentDescription = null, modifier = Modifier.size(22.dp))
                         Spacer(modifier = Modifier.width(8.dp))
@@ -1128,7 +1160,7 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.CloudQueue, contentDescription = null, tint = EmeraldPrimary, modifier = Modifier.size(24.dp))
+                            Icon(Icons.Default.CloudQueue, contentDescription = null, tint = if (isDark) TongGoldLight else TongCrimsonPrimary, modifier = Modifier.size(24.dp))
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = if (language == "bn") "অনলাইন ক্লাউড অ্যাকাউন্ট" else "Online Cloud Account",
@@ -1138,12 +1170,12 @@ fun SettingsScreen(
                         }
                         Surface(
                             shape = RoundedCornerShape(20.dp),
-                            color = EmeraldPrimary.copy(alpha = 0.15f)
+                            color = ProfitGreen.copy(alpha = 0.16f)
                         ) {
                             Text(
                                 text = if (language == "bn") "সংযুক্ত" else "Connected",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = EmeraldPrimary,
+                                color = ProfitGreen,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                             )
@@ -1215,7 +1247,7 @@ fun SettingsScreen(
                             Icon(
                                 Icons.Default.Security,
                                 contentDescription = null,
-                                tint = if (allGranted) EmeraldPrimary else Color(0xFFF59E0B),
+                                tint = if (allGranted) ProfitGreen else TongGold,
                                 modifier = Modifier.size(24.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
@@ -1228,14 +1260,14 @@ fun SettingsScreen(
 
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = if (allGranted) EmeraldPrimary.copy(alpha = 0.15f) else Color(0xFFF59E0B).copy(alpha = 0.15f)
+                            color = if (allGranted) ProfitGreen.copy(alpha = 0.16f) else TongGold.copy(alpha = 0.18f)
                         ) {
                             Text(
                                 text = if (allGranted)
                                     (if (language == "bn") "অনুমোদিত" else "Granted")
                                 else
                                     (if (language == "bn") "অনুমতি বাকি" else "Action Needed"),
-                                color = if (allGranted) EmeraldPrimary else Color(0xFFD97706),
+                                color = if (allGranted) ProfitGreen else TongGoldDeep,
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -1260,7 +1292,7 @@ fun SettingsScreen(
                             onClick = { showPermissionDialog = true },
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(10.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
+                            colors = ButtonDefaults.buttonColors(containerColor = TongCrimsonPrimary)
                         ) {
                             Icon(Icons.Default.CheckCircle, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
@@ -1417,7 +1449,7 @@ fun SettingsScreen(
                 Icon(
                     imageVector = Icons.Default.CloudUpload,
                     contentDescription = null,
-                    tint = EmeraldPrimary,
+                    tint = if (isDark) TongGoldLight else TongCrimsonPrimary,
                     modifier = Modifier.size(36.dp)
                 )
             },
@@ -1479,7 +1511,7 @@ fun SettingsScreen(
                             }
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
+                    colors = ButtonDefaults.buttonColors(containerColor = TongCrimsonPrimary)
                 ) {
                     Text(if (language == "bn") "ড্রাইভে সেভ করুন" else "Save to Drive")
                 }
@@ -1598,7 +1630,7 @@ fun SettingsScreen(
                             Text(
                                 text = "• ${if (language == "bn") "দোকানের মূল ক্যাশ (হাতে নগদ): " else "Cash Balance: "}${s.currency}$balText",
                                 fontWeight = FontWeight.SemiBold,
-                                color = EmeraldPrimary
+                                color = ProfitGreen
                             )
                         }
                         if (result.cashLogCount > 0) {

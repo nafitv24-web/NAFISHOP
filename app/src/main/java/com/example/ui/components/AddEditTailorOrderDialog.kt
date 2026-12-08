@@ -150,14 +150,14 @@ fun AddEditTailorOrderDialog(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Surface(
                             shape = CircleShape,
-                            color = EmeraldPrimary.copy(alpha = 0.15f),
+                            color = TongCrimsonPrimary.copy(alpha = 0.15f),
                             modifier = Modifier.size(36.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     Icons.Default.Straighten,
                                     contentDescription = null,
-                                    tint = EmeraldPrimary,
+                                    tint = if (LocalIsDarkTheme.current) TongGoldLight else TongCrimsonPrimary,
                                     modifier = Modifier.size(20.dp)
                                 )
                             }
@@ -202,7 +202,7 @@ fun AddEditTailorOrderDialog(
                                 text = "👤 কাস্টমারের তথ্য",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = EmeraldPrimary
+                                color = if (LocalIsDarkTheme.current) TongGoldLight else TongCrimsonPrimary
                             )
 
                             OutlinedTextField(
@@ -263,7 +263,7 @@ fun AddEditTailorOrderDialog(
                                 text = "📅 ডেলিভারি তারিখ",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = EmeraldPrimary
+                                color = if (LocalIsDarkTheme.current) TongGoldLight else TongCrimsonPrimary
                             )
 
                             Row(
@@ -333,7 +333,7 @@ fun AddEditTailorOrderDialog(
                         modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f)),
                         shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, EmeraldPrimary.copy(alpha = 0.3f))
+                        border = BorderStroke(1.dp, TongGold.copy(alpha = 0.35f))
                     ) {
                         Column(modifier = Modifier.padding(12.dp)) {
                             Row(
@@ -345,7 +345,7 @@ fun AddEditTailorOrderDialog(
                                     text = "✂️ পোশাকের মাপসমূহ (${garmentsList.size}টি)",
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = EmeraldPrimary
+                                    color = if (LocalIsDarkTheme.current) TongGoldLight else TongCrimsonPrimary
                                 )
 
                                 Text(
@@ -409,8 +409,8 @@ fun AddEditTailorOrderDialog(
                                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                                         shape = RoundedCornerShape(8.dp),
                                         colors = ButtonDefaults.filledTonalButtonColors(
-                                            containerColor = EmeraldPrimary.copy(alpha = 0.12f),
-                                            contentColor = EmeraldPrimary
+                                            containerColor = TongCrimsonPrimary.copy(alpha = 0.14f),
+                                            contentColor = if (LocalIsDarkTheme.current) TongGoldLight else TongCrimsonPrimary
                                         )
                                     ) {
                                         Text("+ $label", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
@@ -468,7 +468,7 @@ fun AddEditTailorOrderDialog(
                                 text = "🎨 কাপড়ের ধরন ও বিশেষ ডিজাইন",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = EmeraldPrimary
+                                color = if (LocalIsDarkTheme.current) TongGoldLight else TongCrimsonPrimary
                             )
 
                             // Quick Fabric Chips
@@ -509,7 +509,7 @@ fun AddEditTailorOrderDialog(
                                 text = "💵 সেলাই বিল ও পেমেন্ট",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = EmeraldPrimary
+                                color = if (LocalIsDarkTheme.current) TongGoldLight else TongCrimsonPrimary
                             )
 
                             Row(
@@ -542,7 +542,7 @@ fun AddEditTailorOrderDialog(
                             Surface(
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(8.dp),
-                                color = if (finalDue > 0) LossRed.copy(alpha = 0.1f) else EmeraldPrimary.copy(alpha = 0.1f)
+                                color = if (finalDue > 0) LossRed.copy(alpha = 0.12f) else ProfitGreen.copy(alpha = 0.12f)
                             ) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth().padding(10.dp),
@@ -553,13 +553,13 @@ fun AddEditTailorOrderDialog(
                                         text = if (finalDue > 0) "বাকি টাকা থাকবে:" else "সব টাকা পরিশোধ:",
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.Bold,
-                                        color = if (finalDue > 0) LossRed else EmeraldPrimary
+                                        color = if (finalDue > 0) LossRed else ProfitGreen
                                     )
                                     Text(
                                         text = "$currency${finalDue.toInt()}",
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
-                                        color = if (finalDue > 0) LossRed else EmeraldPrimary
+                                        color = if (finalDue > 0) LossRed else ProfitGreen
                                     )
                                 }
                             }
@@ -629,7 +629,7 @@ fun AddEditTailorOrderDialog(
                         },
                         enabled = customerName.isNotBlank(),
                         modifier = Modifier.weight(1.5f),
-                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary),
+                        colors = ButtonDefaults.buttonColors(containerColor = TongCrimsonPrimary),
                         shape = RoundedCornerShape(10.dp)
                     ) {
                         Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -678,7 +678,7 @@ private fun GarmentMeasurementEditorCard(
                 ) {
                     Surface(
                         shape = CircleShape,
-                        color = EmeraldPrimary,
+                        color = TongCrimsonPrimary,
                         modifier = Modifier.size(24.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
@@ -755,7 +755,7 @@ private fun GarmentMeasurementEditorCard(
                         text = "📐 জামার মাপের ঘরসমূহ (ইঞ্চিতে লিখুন):",
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
-                        color = EmeraldPrimary
+                        color = if (LocalIsDarkTheme.current) TongGoldLight else TongCrimsonPrimary
                     )
 
                     Spacer(modifier = Modifier.height(8.dp))

@@ -117,7 +117,10 @@ fun DueTagadaReminderDialog(
                         Box(
                             modifier = Modifier
                                 .size(40.dp)
-                                .background(Color(0xFFFFF7ED), CircleShape),
+                                .background(
+                                    if (LocalIsDarkTheme.current) DueOrange.copy(alpha = 0.2f) else Color(0xFFFFF7ED),
+                                    CircleShape
+                                ),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
@@ -604,7 +607,7 @@ fun DueCustomerCard(
                 Button(
                     onClick = onCollectPaymentClick,
                     shape = RoundedCornerShape(8.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary),
+                    colors = ButtonDefaults.buttonColors(containerColor = TongCrimsonPrimary),
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                     modifier = Modifier
                         .weight(1f)
@@ -727,7 +730,7 @@ fun QuickCollectPaymentDialog(
                         }
                     },
                     shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary),
+                    colors = ButtonDefaults.buttonColors(containerColor = TongCrimsonPrimary),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(46.dp)

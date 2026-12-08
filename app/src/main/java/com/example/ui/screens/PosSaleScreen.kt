@@ -59,6 +59,7 @@ fun PosSaleScreen(
     val note by viewModel.cartNote.collectAsState()
     val shopInfo by viewModel.shopInfo.collectAsState()
     val language by viewModel.language.collectAsState()
+    val isDark = LocalIsDarkTheme.current
     val currency = shopInfo.currency
 
     var searchQuery by remember { mutableStateOf("") }
@@ -137,8 +138,8 @@ fun PosSaleScreen(
         ) {
             // Top POS Header & Search
             Surface(
-                color = MaterialTheme.colorScheme.surface,
-                shadowElevation = 1.dp
+                color = if (isDark) TongDarkSheet else Color.White,
+                shadowElevation = 2.dp
             ) {
                 Column(modifier = Modifier.padding(12.dp)) {
                     Row(
@@ -149,7 +150,13 @@ fun PosSaleScreen(
                             value = searchQuery,
                             onValueChange = { searchQuery = it },
                             placeholder = { Text(if (language == "bn") "পণ্য খুঁজুন বা সিলেক্ট করুন..." else "Search product to add...") },
-                            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                            leadingIcon = {
+                                Icon(
+                                    Icons.Default.Search,
+                                    contentDescription = null,
+                                    tint = if (isDark) TongGoldLight else TongCrimsonPrimary
+                                )
+                            },
                             trailingIcon = {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     if (searchQuery.isNotEmpty()) {
@@ -161,14 +168,18 @@ fun PosSaleScreen(
                                             Icon(
                                                 Icons.Default.Mic,
                                                 contentDescription = "Voice Search",
-                                                tint = MaterialTheme.colorScheme.primary
+                                                tint = if (isDark) TongGoldLight else TongCrimsonPrimary
                                             )
                                         }
                                     }
                                 }
                             },
                             singleLine = true,
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = if (isDark) TongGold else TongCrimsonPrimary,
+                                unfocusedBorderColor = if (isDark) TongDarkBorder else CardBorder
+                            ),
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
@@ -177,10 +188,15 @@ fun PosSaleScreen(
 
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(categories) { cat ->
+                            val isSel = selectedCategory == cat
                             FilterChip(
-                                selected = selectedCategory == cat,
+                                selected = isSel,
                                 onClick = { selectedCategory = cat },
-                                label = { Text(cat, style = MaterialTheme.typography.labelSmall) }
+                                label = { Text(cat, style = MaterialTheme.typography.labelSmall, fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium) },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = TongCrimsonPrimary,
+                                    selectedLabelColor = Color.White
+                                )
                             )
                         }
                     }
@@ -282,7 +298,7 @@ fun PosSaleScreen(
                                                     Icon(
                                                         Icons.Default.Category,
                                                         contentDescription = null,
-                                                        tint = EmeraldPrimary.copy(alpha = 0.55f),
+                                                        tint = TongGold.copy(alpha = 0.7f),
                                                         modifier = Modifier.size(34.dp)
                                                     )
                                                 }
@@ -292,13 +308,13 @@ fun PosSaleScreen(
                                             if (inCartQty > 0) {
                                                 Surface(
                                                     shape = RoundedCornerShape(bottomEnd = 8.dp),
-                                                    color = EmeraldPrimary,
+                                                    color = TongCrimsonPrimary,
                                                     modifier = Modifier.align(Alignment.TopStart)
                                                 ) {
                                                     Text(
                                                         text = "🛒 ${inCartQty.toIntOrNull() ?: inCartQty}",
                                                         style = MaterialTheme.typography.labelSmall,
-                                                        color = Color.White,
+                                                        color = TongGoldLight,
                                                         fontWeight = FontWeight.Bold,
                                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                                         fontSize = 10.sp
@@ -339,7 +355,7 @@ fun PosSaleScreen(
                                                 text = "$currency${prod.sellPrice.toIntOrNull() ?: prod.sellPrice}",
                                                 style = MaterialTheme.typography.titleSmall,
                                                 fontWeight = FontWeight.ExtraBold,
-                                                color = MaterialTheme.colorScheme.primary
+                                                color = if (isDark) TongGoldLight else TongCrimsonPrimary
                                             )
                                             Spacer(modifier = Modifier.height(3.dp))
                                             Row(
@@ -354,13 +370,13 @@ fun PosSaleScreen(
                                                 )
                                                 Surface(
                                                     shape = CircleShape,
-                                                    color = EmeraldPrimary.copy(alpha = 0.15f),
+                                                    color = TongCrimsonPrimary.copy(alpha = if (isDark) 0.25f else 0.12f),
                                                     modifier = Modifier.size(24.dp)
                                                 ) {
                                                     Icon(
                                                         Icons.Default.Add,
                                                         contentDescription = "Add",
-                                                        tint = EmeraldPrimary,
+                                                        tint = if (isDark) TongGoldLight else TongCrimsonPrimary,
                                                         modifier = Modifier.padding(3.dp)
                                                     )
                                                 }
@@ -501,9 +517,20 @@ fun PosSaleScreen(
                                     val isCustDue = matchedCust.totalDue > 0.01
                                     val isCustAdvance = matchedCust.totalDue < -0.01
                                     Surface(
-                                        shape = RoundedCornerShape(8.dp),
-                                        color = if (isCustDue) Color(0xFFFEF2F2) else if (isCustAdvance) Color(0xFFDCFCE7) else Color(0xFFF1F5F9),
-                                        border = BorderStroke(1.dp, if (isCustDue) Color(0xFFFECACA) else if (isCustAdvance) Color(0xFFBBF7D0) else Color(0xFFE2E8F0)),
+                                        shape = RoundedCornerShape(10.dp),
+                                        color = when {
+                                            isCustDue -> LossRed.copy(alpha = if (isDark) 0.18f else 0.1f)
+                                            isCustAdvance -> ProfitGreen.copy(alpha = if (isDark) 0.18f else 0.12f)
+                                            else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
+                                        },
+                                        border = BorderStroke(
+                                            1.dp,
+                                            when {
+                                                isCustDue -> LossRed.copy(alpha = 0.4f)
+                                                isCustAdvance -> ProfitGreen.copy(alpha = 0.4f)
+                                                else -> if (isDark) TongDarkBorder else CardBorder
+                                            }
+                                        ),
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
                                         Row(
@@ -516,7 +543,7 @@ fun PosSaleScreen(
                                                        else if (isCustAdvance) (if (language == "bn") "পূর্বের অগ্রিম জমা (কাস্টমার পাবে):" else "Customer Advance:")
                                                        else (if (language == "bn") "পূর্বের হিসাব পরিশোধিত" else "Previous Settled"),
                                                 style = MaterialTheme.typography.bodySmall,
-                                                color = if (isCustDue) LossRed else if (isCustAdvance) ProfitGreen else Color(0xFF64748B),
+                                                color = if (isCustDue) (if (isDark) Color(0xFFFCA5A5) else LossRed) else if (isCustAdvance) (if (isDark) Color(0xFF86EFAC) else ProfitGreen) else MaterialTheme.colorScheme.onSurfaceVariant,
                                                 fontWeight = FontWeight.SemiBold
                                             )
                                             Text(
@@ -524,7 +551,7 @@ fun PosSaleScreen(
                                                        else if (isCustAdvance) "+$currency${(-matchedCust.totalDue).toIntOrNull() ?: (-matchedCust.totalDue)}"
                                                        else "$currency 0",
                                                 style = MaterialTheme.typography.bodySmall,
-                                                color = if (isCustDue) LossRed else if (isCustAdvance) ProfitGreen else Color(0xFF64748B),
+                                                color = if (isCustDue) (if (isDark) Color(0xFFFCA5A5) else LossRed) else if (isCustAdvance) (if (isDark) Color(0xFF86EFAC) else ProfitGreen) else MaterialTheme.colorScheme.onSurfaceVariant,
                                                 fontWeight = FontWeight.ExtraBold
                                             )
                                         }
@@ -538,16 +565,16 @@ fun PosSaleScreen(
                     item {
                         Card(
                             modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(14.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                            border = CardDefaults.outlinedCardBorder()
+                            shape = RoundedCornerShape(16.dp),
+                            colors = CardDefaults.cardColors(containerColor = if (isDark) TongDarkCard else Color.White),
+                            border = BorderStroke(1.dp, TongGold.copy(alpha = 0.4f))
                         ) {
                             Column(modifier = Modifier.padding(16.dp)) {
                                 Text(
                                     text = if (language == "bn") "পেমেন্ট ও বিলিং" else "Payment & Billing",
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.primary
+                                    color = if (isDark) TongGoldLight else TongCrimsonPrimary
                                 )
 
                                 Spacer(modifier = Modifier.height(10.dp))
@@ -557,7 +584,7 @@ fun PosSaleScreen(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    Text(if (language == "bn") "মোট মূল্য:" else "Subtotal:", color = Color(0xFF475569))
+                                    Text(if (language == "bn") "মোট মূল্য:" else "Subtotal:", color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     Text("$currency${grossSubtotal.toIntOrNull() ?: grossSubtotal}", fontWeight = FontWeight.Bold)
                                 }
 
@@ -569,7 +596,7 @@ fun PosSaleScreen(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text(if (language == "bn") "ছাড় / ডিসকাউন্ট:" else "Discount:", color = ProfitGreen)
+                                    Text(if (language == "bn") "ছাড় / ডিসকাউন্ট:" else "Discount:", color = if (isDark) TongGoldLight else TongGoldDeep)
                                     OutlinedTextField(
                                         value = if (discount > 0) discount.toString().replace(".0", "") else "",
                                         onValueChange = { viewModel.setDiscount(it.toDoubleOrNull() ?: 0.0) },
@@ -596,7 +623,7 @@ fun PosSaleScreen(
                                         "$currency${netPayable.toIntOrNull() ?: netPayable}",
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.ExtraBold,
-                                        color = EmeraldPrimary
+                                        color = if (isDark) TongGoldLight else TongCrimsonPrimary
                                     )
                                 }
 
@@ -634,6 +661,10 @@ fun PosSaleScreen(
                                                     viewModel.cartPaidAmount.value = netPayable
                                                 }
                                             },
+                                            colors = FilterChipDefaults.filterChipColors(
+                                                selectedContainerColor = TongCrimsonPrimary,
+                                                selectedLabelColor = Color.White
+                                            ),
                                             label = { Text(label, style = MaterialTheme.typography.labelSmall) }
                                         )
                                     }
@@ -650,7 +681,7 @@ fun PosSaleScreen(
                                     Text(
                                         text = if (language == "bn") "জমা / নগদ গ্রহণ:" else "Paid Amount:",
                                         fontWeight = FontWeight.Bold,
-                                        color = ProfitGreen
+                                        color = if (isDark) Color(0xFF86EFAC) else ProfitGreen
                                     )
                                     OutlinedTextField(
                                         value = paidAmount.toString().replace(".0", ""),
@@ -667,18 +698,18 @@ fun PosSaleScreen(
                                     Row(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .background(Color(0xFFFEF2F2), RoundedCornerShape(8.dp))
+                                            .background(LossRed.copy(alpha = if (isDark) 0.18f else 0.1f), RoundedCornerShape(8.dp))
                                             .padding(8.dp),
                                         horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
                                         Text(
                                             text = if (language == "bn") "বাকি হিসাব যোগ হবে:" else "Due will be added:",
-                                            color = LossRed,
+                                            color = if (isDark) Color(0xFFFCA5A5) else LossRed,
                                             fontWeight = FontWeight.Bold
                                         )
                                         Text(
                                             text = "$currency${calculatedDue.toIntOrNull() ?: calculatedDue}",
-                                            color = LossRed,
+                                            color = if (isDark) Color(0xFFFCA5A5) else LossRed,
                                             fontWeight = FontWeight.ExtraBold
                                         )
                                     }
@@ -687,18 +718,18 @@ fun PosSaleScreen(
                                     Row(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .background(Color(0xFFDCFCE7), RoundedCornerShape(8.dp))
+                                            .background(ProfitGreen.copy(alpha = if (isDark) 0.18f else 0.12f), RoundedCornerShape(8.dp))
                                             .padding(8.dp),
                                         horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
                                         Text(
                                             text = if (language == "bn") "অগ্রিম জমা (কাস্টমার পাবে):" else "Advance Balance:",
-                                            color = ProfitGreen,
+                                            color = if (isDark) Color(0xFF86EFAC) else ProfitGreen,
                                             fontWeight = FontWeight.Bold
                                         )
                                         Text(
                                             text = "+$currency${extraAdvance.toIntOrNull() ?: extraAdvance}",
-                                            color = ProfitGreen,
+                                            color = if (isDark) Color(0xFF86EFAC) else ProfitGreen,
                                             fontWeight = FontWeight.ExtraBold
                                         )
                                     }
@@ -716,10 +747,14 @@ fun PosSaleScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(52.dp),
-                                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary),
-                                    shape = RoundedCornerShape(12.dp)
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = TongCrimsonPrimary,
+                                        contentColor = Color.White
+                                    ),
+                                    border = BorderStroke(1.2.dp, TongGold.copy(alpha = 0.65f)),
+                                    shape = RoundedCornerShape(14.dp)
                                 ) {
-                                    Icon(Icons.Default.Receipt, contentDescription = null)
+                                    Icon(Icons.Default.Receipt, contentDescription = null, tint = TongGoldLight)
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
                                         text = if (language == "bn") "বিক্রি সম্পন্ন করুন ও মেমো দেখুন" else "Confirm Sale & Generate Memo",
@@ -1020,7 +1055,7 @@ fun PosCartItemRow(
                         Icon(
                             Icons.Default.Category,
                             contentDescription = null,
-                            tint = EmeraldPrimary,
+                            tint = TongGold,
                             modifier = Modifier.size(22.dp)
                         )
                     }
@@ -1043,10 +1078,10 @@ fun PosCartItemRow(
                 Surface(
                     onClick = { showPriceDialog = true },
                     shape = RoundedCornerShape(6.dp),
-                    color = if (isPriceCustomized) EmeraldPrimary.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
+                    color = if (isPriceCustomized) TongCrimsonPrimary.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
                     border = BorderStroke(
                         1.dp,
-                        if (isPriceCustomized) EmeraldPrimary.copy(alpha = 0.7f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
+                        if (isPriceCustomized) TongGold.copy(alpha = 0.7f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
                     )
                 ) {
                     Row(
@@ -1057,13 +1092,13 @@ fun PosCartItemRow(
                             text = "${if (language == "bn") "দর: " else "Rate: "}$currency${item.customPrice.toIntOrNull() ?: item.customPrice} / ${item.product.unit}",
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = FontWeight.Bold,
-                            color = if (isPriceCustomized) EmeraldPrimary else MaterialTheme.colorScheme.onSurface
+                            color = if (isPriceCustomized) TongGold else MaterialTheme.colorScheme.onSurface
                         )
                         Spacer(modifier = Modifier.width(3.dp))
                         Icon(
                             Icons.Default.Edit,
                             contentDescription = "Edit Price",
-                            tint = if (isPriceCustomized) EmeraldPrimary else MaterialTheme.colorScheme.primary,
+                            tint = if (isPriceCustomized) TongGold else MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(11.dp)
                         )
                     }
@@ -1113,9 +1148,9 @@ fun PosCartItemRow(
                     onClick = { onQuantityChange(item.quantity + 1.0) },
                     modifier = Modifier
                         .size(32.dp)
-                        .background(EmeraldPrimary.copy(alpha = 0.15f), CircleShape)
+                        .background(TongCrimsonPrimary.copy(alpha = 0.16f), CircleShape)
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = "Increase", tint = EmeraldPrimary, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Default.Add, contentDescription = "Increase", tint = TongCrimsonPrimary, modifier = Modifier.size(16.dp))
                 }
             }
 
@@ -1127,13 +1162,13 @@ fun PosCartItemRow(
                 Surface(
                     onClick = { showPriceDialog = true },
                     shape = RoundedCornerShape(6.dp),
-                    color = EmeraldPrimary.copy(alpha = 0.08f)
+                    color = TongGold.copy(alpha = 0.14f)
                 ) {
                     Text(
                         text = "$currency${item.total.toIntOrNull() ?: item.total}",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
-                        color = EmeraldPrimary,
+                        color = TongCrimsonPrimary,
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                     )
                 }
@@ -1467,9 +1502,9 @@ fun EditCartItemPriceDialog(
                         },
                         modifier = Modifier.weight(1.3f),
                         shape = RoundedCornerShape(10.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
+                        colors = ButtonDefaults.buttonColors(containerColor = TongCrimsonPrimary)
                     ) {
-                        Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp), tint = TongGoldLight)
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(if (language == "bn") "দাম নিশ্চিত করুন" else "Set Price", fontWeight = FontWeight.Bold)
                     }
@@ -1517,7 +1552,7 @@ fun EditCartItemQuantityDialog(
                         Text(
                             text = item.product.name,
                             style = MaterialTheme.typography.bodySmall,
-                            color = EmeraldPrimary,
+                            color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
@@ -1581,7 +1616,7 @@ fun EditCartItemQuantityDialog(
                         },
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(10.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
+                        colors = ButtonDefaults.buttonColors(containerColor = TongCrimsonPrimary)
                     ) {
                         Text(if (language == "bn") "নিশ্চিত" else "OK", fontWeight = FontWeight.Bold)
                     }

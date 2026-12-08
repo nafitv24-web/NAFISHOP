@@ -75,6 +75,7 @@ fun DashboardScreen(
     val dueLogs by viewModel.dueLogs.collectAsState()
     val shopInfo by viewModel.shopInfo.collectAsState()
     val language by viewModel.language.collectAsState()
+    val isDark = LocalIsDarkTheme.current
     val cashLogs by viewModel.cashLogs.collectAsState()
     val allExpenses by viewModel.expenses.collectAsState()
     val isOnline by viewModel.isOnline.collectAsState()
@@ -246,78 +247,145 @@ fun DashboardScreen(
         contentPadding = PaddingValues(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // 1. Curved Deep Teal Hero Header
+        // 1. Curved Crimson-Maroon Twilight Hero Header (matches LoginScreen)
         item {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp))
+                    .clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
                     .background(
                         Brush.verticalGradient(
-                            colors = listOf(TealDarkHeader, TealGradientEnd)
+                            colors = listOf(TongCrimsonDark, TongCrimsonDeep, TongCrimsonPrimary)
                         )
                     )
-                    .padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 20.dp)
             ) {
-                Column {
+                // Subtle signature Tong Dokan Twilight Illustration behind header
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .background(Color.Transparent)
+                ) {
+                    TongDokanArtCanvas(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(top = 6.dp)
+                    )
+                    // Soft scrim so typography & glass controls stay razor-sharp
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(
+                                Brush.verticalGradient(
+                                    colors = listOf(
+                                        TongCrimsonDark.copy(alpha = 0.52f),
+                                        TongCrimsonDeep.copy(alpha = 0.58f)
+                                    )
+                                )
+                            )
+                    )
+                }
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 22.dp)
+                ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Surface(
+                                shape = RoundedCornerShape(20.dp),
+                                color = Color.Black.copy(alpha = 0.30f),
+                                border = BorderStroke(1.dp, TongGold.copy(alpha = 0.45f))
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        Icons.Default.CalendarToday,
+                                        contentDescription = null,
+                                        tint = TongGold,
+                                        modifier = Modifier.size(12.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(5.dp))
+                                    Text(
+                                        text = todayDateFormatted,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = TongGoldLight,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                            Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = if (language == "bn") "ড্যাশবোর্ড" else "Dashboard",
-                                style = MaterialTheme.typography.headlineSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White
+                                text = if (language == "bn") "স্বাগতম, ${shopInfo.ownerName.ifBlank { "দোকানদার" }}!" else "Welcome, ${shopInfo.ownerName.ifBlank { "Owner" }}!",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = Color.White,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
-                            Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = "${shopInfo.shopName} • $todayDateFormatted",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = Color(0xFFD1FAE5)
+                                text = if (language == "bn") "${shopInfo.shopName} • দোকানের দৈনিক হিসাব" else "${shopInfo.shopName} • Daily Business Ledger",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TongGoldLight.copy(alpha = 0.9f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
 
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            // Search Toggle Button
-                            IconButton(
-                                onClick = { isHeaderSearchVisible = !isHeaderSearchVisible },
+                            // Glassmorphic Search Toggle Button
+                            Surface(
+                                shape = CircleShape,
+                                color = Color.Black.copy(alpha = 0.35f),
+                                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.25f)),
                                 modifier = Modifier
                                     .size(38.dp)
                                     .clip(CircleShape)
-                                    .background(Color(0x33FFFFFF))
+                                    .clickable { isHeaderSearchVisible = !isHeaderSearchVisible }
                             ) {
-                                Icon(
-                                    Icons.Default.Search,
-                                    contentDescription = "Search",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-
-                            Spacer(modifier = Modifier.width(8.dp))
-
-                            // Notification Bell with Badge
-                            Box {
-                                IconButton(
-                                    onClick = { showAllMemosDialog = true },
-                                    modifier = Modifier
-                                    .size(38.dp)
-                                    .clip(CircleShape)
-                                    .background(Color(0x33FFFFFF))
-                                ) {
+                                Box(contentAlignment = Alignment.Center) {
                                     Icon(
-                                        Icons.Default.Notifications,
-                                        contentDescription = "Notifications",
+                                        Icons.Default.Search,
+                                        contentDescription = "Search",
                                         tint = Color.White,
                                         modifier = Modifier.size(20.dp)
                                     )
                                 }
+                            }
+
+                            Spacer(modifier = Modifier.width(8.dp))
+
+                            // Glassmorphic Memos / Notifications Pill
+                            Box {
                                 Surface(
                                     shape = CircleShape,
-                                    color = Color(0xFFEF4444),
+                                    color = Color.Black.copy(alpha = 0.35f),
+                                    border = BorderStroke(1.dp, TongGold.copy(alpha = 0.55f)),
+                                    modifier = Modifier
+                                        .size(38.dp)
+                                        .clip(CircleShape)
+                                        .clickable { showAllMemosDialog = true }
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(
+                                            Icons.Default.ReceiptLong,
+                                            contentDescription = "All Memos",
+                                            tint = TongGoldLight,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
+                                }
+                                Surface(
+                                    shape = CircleShape,
+                                    color = TongGold,
                                     modifier = Modifier
                                         .align(Alignment.TopEnd)
                                         .size(10.dp)
@@ -367,8 +435,20 @@ fun DashboardScreen(
             }
         }
 
-        // 2. Hero Cash & Today's Sales Status Card (Sleek Hierarchy: 1. Main Cash Big, 2. Sales & Balance Medium, 3. Cash & Due Profit Small)
+        // 2. Hero Cash & Today's Sales Status Card (Tong Khata Crimson & Gold Ledger Card)
         item {
+            val heroCardBg = if (isDark) {
+                Brush.verticalGradient(listOf(TongDarkCard, TongDarkSheet))
+            } else {
+                Brush.verticalGradient(listOf(Color.White, Color(0xFFFFFBF5)))
+            }
+            val heroCardBorder = if (isDark) TongGold.copy(alpha = 0.32f) else TongGold.copy(alpha = 0.45f)
+            val subCardBg = if (isDark) TongDarkBg else TongLightSoft
+            val subCardBorder = if (isDark) TongDarkBorder else CardBorder
+            val primaryAccent = if (isDark) TongGoldLight else TongCrimsonPrimary
+            val subtleTextColor = if (isDark) Color(0xFF94A3B8) else Color(0xFF64748B)
+            val titleTextColor = if (isDark) Color.White else Color(0xFF1E293B)
+
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -376,23 +456,15 @@ fun DashboardScreen(
             ) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-                    border = BorderStroke(1.dp, CardBorder)
+                    shape = RoundedCornerShape(22.dp),
+                    colors = CardDefaults.cardColors(containerColor = if (isDark) TongDarkSheet else Color.White),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+                    border = BorderStroke(1.dp, heroCardBorder)
                 ) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(
-                                Brush.verticalGradient(
-                                    colors = listOf(
-                                        Color(0xFFF0FDF4),
-                                        Color(0xFFF8FCFA),
-                                        Color(0xFFFFFFFF)
-                                    )
-                                )
-                            )
+                            .background(heroCardBg)
                             .padding(16.dp)
                     ) {
                         // Top Header Row: Brand/Cash Title & History/Set Actions
@@ -402,29 +474,20 @@ fun DashboardScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Surface(
-                                    shape = CircleShape,
-                                    color = Color.White,
-                                    shadowElevation = 2.dp,
-                                    modifier = Modifier.size(38.dp)
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        NafiShopSmallLogo(size = 34.dp)
-                                    }
-                                }
+                                TongKhataEmblem(size = 38.dp)
                                 Spacer(modifier = Modifier.width(10.dp))
                                 Column {
                                     Text(
                                         text = if (language == "bn") "দোকানের ক্যাশ" else "Shop Cash",
                                         style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = Color(0xFF166534)
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = titleTextColor
                                     )
                                     Text(
                                         text = if (language == "bn") "হাতে নগদ ক্যাশ তহবিল" else "Cash in Hand Funds",
                                         style = MaterialTheme.typography.labelSmall,
                                         fontSize = 11.sp,
-                                        color = Color(0xFF64748B)
+                                        color = subtleTextColor
                                     )
                                 }
                             }
@@ -433,31 +496,31 @@ fun DashboardScreen(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
-                                // Added Cash to Drawer History Button
+                                // Added Cash to Drawer History Button (Warm Gold Pill)
                                 Surface(
                                     onClick = { showAddedCashHistoryDialog = true },
-                                    shape = RoundedCornerShape(8.dp),
-                                    color = Color(0xFFECFDF5),
-                                    border = BorderStroke(1.dp, Color(0xFFA7F3D0)),
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = TongGold.copy(alpha = if (isDark) 0.16f else 0.12f),
+                                    border = BorderStroke(1.dp, TongGold.copy(alpha = 0.45f)),
                                     modifier = Modifier.height(30.dp)
                                 ) {
                                     Row(
-                                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp),
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Icon(
                                             Icons.Default.AccountBalanceWallet,
                                             contentDescription = null,
                                             modifier = Modifier.size(13.dp),
-                                            tint = Color(0xFF059669)
+                                            tint = if (isDark) TongGoldLight else TongGoldDeep
                                         )
-                                        Spacer(modifier = Modifier.width(3.dp))
+                                        Spacer(modifier = Modifier.width(4.dp))
                                         Text(
                                             text = if (language == "bn") "এড খতিয়ান" else "Added Logs",
                                             style = MaterialTheme.typography.labelSmall,
                                             fontSize = 10.5.sp,
                                             fontWeight = FontWeight.Bold,
-                                            color = Color(0xFF065F46)
+                                            color = if (isDark) TongGoldLight else Color(0xFF92400E)
                                         )
                                     }
                                 }
@@ -467,22 +530,23 @@ fun DashboardScreen(
                                     onClick = { showCashHistoryDialog = true },
                                     modifier = Modifier
                                         .clip(CircleShape)
-                                        .background(Color(0xFFDCFCE7).copy(alpha = 0.8f))
+                                        .background(TongCrimsonPrimary.copy(alpha = if (isDark) 0.25f else 0.10f))
                                         .size(32.dp)
                                 ) {
                                     Icon(
                                         Icons.Default.History,
                                         contentDescription = "History",
-                                        tint = EmeraldPrimary,
-                                        modifier = Modifier.size(18.dp)
+                                        tint = primaryAccent,
+                                        modifier = Modifier.size(17.dp)
                                     )
                                 }
 
                                 // Edit / Set Balance
                                 Surface(
                                     onClick = { showSetBalanceDialog = true },
-                                    shape = RoundedCornerShape(8.dp),
-                                    color = Color(0xFFE2E8F0),
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = subCardBg,
+                                    border = BorderStroke(1.dp, subCardBorder),
                                     modifier = Modifier.height(30.dp)
                                 ) {
                                     Row(
@@ -493,7 +557,7 @@ fun DashboardScreen(
                                             Icons.Default.Edit,
                                             contentDescription = null,
                                             modifier = Modifier.size(12.dp),
-                                            tint = Color(0xFF475569)
+                                            tint = subtleTextColor
                                         )
                                         Spacer(modifier = Modifier.width(3.dp))
                                         Text(
@@ -501,14 +565,14 @@ fun DashboardScreen(
                                             style = MaterialTheme.typography.labelSmall,
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.SemiBold,
-                                            color = Color(0xFF334155)
+                                            color = titleTextColor
                                         )
                                     }
                                 }
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(10.dp))
+                        Spacer(modifier = Modifier.height(12.dp))
 
                         // 1. সবার উপরে দোকানের ক্যাশ থাকবে বড় করে লেখা
                         Row(
@@ -521,7 +585,7 @@ fun DashboardScreen(
                                     text = if (language == "bn") "হাতে নগদ ক্যাশ:" else "Cash in Hand:",
                                     style = MaterialTheme.typography.labelSmall,
                                     fontSize = 12.sp,
-                                    color = Color(0xFF166534),
+                                    color = subtleTextColor,
                                     fontWeight = FontWeight.Medium
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
@@ -529,28 +593,29 @@ fun DashboardScreen(
                                     text = CalculationHelper.formatCurrency(mainBalance, currency),
                                     style = MaterialTheme.typography.headlineMedium.copy(fontSize = 32.sp),
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = if (mainBalance < 0) Color(0xFFDC2626) else Color(0xFF047857)
+                                    color = if (mainBalance < 0) TongCrimsonLight else if (isDark) Color(0xFF4ADE80) else Color(0xFF15803D)
                                 )
                             }
 
-                            // Quick New Sale Button
+                            // Quick New Sale Button (Crimson Pill matching LoginScreen primary CTA)
                             Surface(
                                 onClick = onNavigateToPos,
-                                shape = RoundedCornerShape(12.dp),
-                                color = TealDarkHeader,
-                                shadowElevation = 2.dp
+                                shape = RoundedCornerShape(14.dp),
+                                color = TongCrimsonPrimary,
+                                border = BorderStroke(1.dp, TongGold.copy(alpha = 0.55f)),
+                                shadowElevation = 3.dp
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                    modifier = Modifier.padding(horizontal = 13.dp, vertical = 9.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Icon(
                                         Icons.Default.AddShoppingCart,
                                         contentDescription = null,
-                                        tint = Color.White,
+                                        tint = TongGoldLight,
                                         modifier = Modifier.size(16.dp)
                                     )
-                                    Spacer(modifier = Modifier.width(5.dp))
+                                    Spacer(modifier = Modifier.width(6.dp))
                                     Text(
                                         text = if (language == "bn") "মেমো তৈরি" else "New Sale",
                                         style = MaterialTheme.typography.labelMedium,
@@ -562,10 +627,10 @@ fun DashboardScreen(
                         }
 
                         Spacer(modifier = Modifier.height(12.dp))
-                        HorizontalDivider(color = Color(0xFFE2E8F0))
+                        HorizontalDivider(color = subCardBorder)
                         Spacer(modifier = Modifier.height(10.dp))
 
-                        // 2. তা নিচে আজকের বিক্রি ও মোট ব্যালেন্স মিডিয়াম সাইজ
+                        // 2. তার নিচে আজকের বিক্রি ও মোট ব্যালেন্স মিডিয়াম সাইজ
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -573,9 +638,9 @@ fun DashboardScreen(
                             // আজকের বিক্রি (Medium Size)
                             Surface(
                                 modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(12.dp),
-                                color = Color(0xFFF8FAFC),
-                                border = BorderStroke(1.dp, Color(0xFFE2E8F0))
+                                shape = RoundedCornerShape(14.dp),
+                                color = subCardBg,
+                                border = BorderStroke(1.dp, subCardBorder)
                             ) {
                                 Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
                                     Row(
@@ -585,13 +650,13 @@ fun DashboardScreen(
                                         Icon(
                                             Icons.Default.PointOfSale,
                                             contentDescription = null,
-                                            tint = EmeraldPrimary,
+                                            tint = if (isDark) TongGoldLight else TongCrimsonPrimary,
                                             modifier = Modifier.size(15.dp)
                                         )
                                         Text(
                                             text = if (language == "bn") "আজকের বিক্রি" else "Today's Sales",
                                             style = MaterialTheme.typography.labelMedium,
-                                            color = Color(0xFF475569),
+                                            color = subtleTextColor,
                                             fontWeight = FontWeight.SemiBold
                                         )
                                     }
@@ -599,8 +664,8 @@ fun DashboardScreen(
                                     Text(
                                         text = CalculationHelper.formatCurrency(summary.todayTotalSales, currency),
                                         style = MaterialTheme.typography.titleLarge.copy(fontSize = 19.sp),
-                                        fontWeight = FontWeight.Bold,
-                                        color = TealDarkHeader
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = if (isDark) TongGoldLight else TongCrimsonPrimary
                                     )
                                 }
                             }
@@ -608,9 +673,9 @@ fun DashboardScreen(
                             // মোট ব্যালেন্স (Medium Size)
                             Surface(
                                 modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(12.dp),
-                                color = Color(0xFFF8FAFC),
-                                border = BorderStroke(1.dp, Color(0xFFE2E8F0))
+                                shape = RoundedCornerShape(14.dp),
+                                color = subCardBg,
+                                border = BorderStroke(1.dp, subCardBorder)
                             ) {
                                 Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
                                     Row(
@@ -620,13 +685,13 @@ fun DashboardScreen(
                                         Icon(
                                             Icons.Default.AccountBalanceWallet,
                                             contentDescription = null,
-                                            tint = Color(0xFF2563EB),
+                                            tint = if (isDark) Color(0xFF60A5FA) else StockBlue,
                                             modifier = Modifier.size(15.dp)
                                         )
                                         Text(
                                             text = if (language == "bn") "মোট ব্যালেন্স" else "Total Balance",
                                             style = MaterialTheme.typography.labelMedium,
-                                            color = Color(0xFF475569),
+                                            color = subtleTextColor,
                                             fontWeight = FontWeight.SemiBold
                                         )
                                     }
@@ -634,8 +699,8 @@ fun DashboardScreen(
                                     Text(
                                         text = CalculationHelper.formatCurrency(mainBalance, currency),
                                         style = MaterialTheme.typography.titleLarge.copy(fontSize = 19.sp),
-                                        fontWeight = FontWeight.Bold,
-                                        color = Color(0xFF1E293B)
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = titleTextColor
                                     )
                                 }
                             }
@@ -651,9 +716,9 @@ fun DashboardScreen(
                             // আজকের নগদ মোট বিক্রি
                             Surface(
                                 modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(10.dp),
-                                color = Color(0xFFF0FDF4),
-                                border = BorderStroke(1.dp, Color(0xFFBBF7D0))
+                                shape = RoundedCornerShape(12.dp),
+                                color = if (isDark) Color(0xFF064E3B).copy(alpha = 0.28f) else Color(0xFFF0FDF4),
+                                border = BorderStroke(1.dp, if (isDark) Color(0xFF10B981).copy(alpha = 0.35f) else Color(0xFFBBF7D0))
                             ) {
                                 Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
                                     Row(
@@ -663,14 +728,14 @@ fun DashboardScreen(
                                         Icon(
                                             Icons.Default.Payments,
                                             contentDescription = null,
-                                            tint = Color(0xFF16A34A),
+                                            tint = if (isDark) Color(0xFF4ADE80) else ProfitGreen,
                                             modifier = Modifier.size(14.dp)
                                         )
                                         Text(
                                             text = if (language == "bn") "আজকের নগদ মোট বিক্রি" else "Today Cash Sales",
                                             style = MaterialTheme.typography.labelSmall,
                                             fontSize = 11.sp,
-                                            color = Color(0xFF166534),
+                                            color = if (isDark) Color(0xFF86EFAC) else Color(0xFF166534),
                                             fontWeight = FontWeight.SemiBold
                                         )
                                     }
@@ -679,7 +744,7 @@ fun DashboardScreen(
                                         text = CalculationHelper.formatCurrency(summary.todayCashSales, currency),
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
-                                        color = Color(0xFF15803D)
+                                        color = if (isDark) Color(0xFF4ADE80) else Color(0xFF15803D)
                                     )
                                 }
                             }
@@ -687,9 +752,9 @@ fun DashboardScreen(
                             // আজকের বাকির মোট বিক্রি
                             Surface(
                                 modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(10.dp),
-                                color = Color(0xFFFFFBEB),
-                                border = BorderStroke(1.dp, Color(0xFFFDE68A))
+                                shape = RoundedCornerShape(12.dp),
+                                color = TongGold.copy(alpha = if (isDark) 0.14f else 0.12f),
+                                border = BorderStroke(1.dp, TongGold.copy(alpha = 0.4f))
                             ) {
                                 Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
                                     Row(
@@ -699,14 +764,14 @@ fun DashboardScreen(
                                         Icon(
                                             Icons.Default.ReceiptLong,
                                             contentDescription = null,
-                                            tint = Color(0xFFD97706),
+                                            tint = TongGold,
                                             modifier = Modifier.size(14.dp)
                                         )
                                         Text(
                                             text = if (language == "bn") "আজকের বাকির মোট বিক্রি" else "Today Due Sales",
                                             style = MaterialTheme.typography.labelSmall,
                                             fontSize = 11.sp,
-                                            color = Color(0xFF92400E),
+                                            color = if (isDark) TongGoldLight else Color(0xFF92400E),
                                             fontWeight = FontWeight.SemiBold
                                         )
                                     }
@@ -715,7 +780,7 @@ fun DashboardScreen(
                                         text = CalculationHelper.formatCurrency(summary.todayDueSales, currency),
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
-                                        color = Color(0xFFB45309)
+                                        color = if (isDark) TongGold else TongGoldDeep
                                     )
                                 }
                             }
@@ -723,17 +788,16 @@ fun DashboardScreen(
 
                         Spacer(modifier = Modifier.height(10.dp))
 
-                        // 3. এর পর ছোট করে লেখা থাকবে নগদ লাভের টাকা ও আজকের বাকি লাভের টাকা
+                        // 3. নগদ লাভ ও বাকি লাভ
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            // নগদ লাভের টাকা (ছোট সাইজ)
                             Surface(
                                 modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(8.dp),
-                                color = Color(0xFFDCFCE7).copy(alpha = 0.7f),
-                                border = BorderStroke(1.dp, Color(0xFF86EFAC))
+                                shape = RoundedCornerShape(10.dp),
+                                color = if (isDark) Color(0xFF064E3B).copy(alpha = 0.25f) else Color(0xFFDCFCE7).copy(alpha = 0.7f),
+                                border = BorderStroke(1.dp, if (isDark) Color(0xFF10B981).copy(alpha = 0.35f) else Color(0xFF86EFAC))
                             ) {
                                 Row(
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
@@ -747,7 +811,7 @@ fun DashboardScreen(
                                         Icon(
                                             Icons.AutoMirrored.Filled.TrendingUp,
                                             contentDescription = null,
-                                            tint = Color(0xFF15803D),
+                                            tint = if (isDark) Color(0xFF4ADE80) else Color(0xFF15803D),
                                             modifier = Modifier.size(13.dp)
                                         )
                                         Text(
@@ -755,7 +819,7 @@ fun DashboardScreen(
                                             style = MaterialTheme.typography.labelSmall,
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.SemiBold,
-                                            color = Color(0xFF166534)
+                                            color = if (isDark) Color(0xFF86EFAC) else Color(0xFF166534)
                                         )
                                     }
                                     Text(
@@ -763,17 +827,16 @@ fun DashboardScreen(
                                         style = MaterialTheme.typography.labelSmall,
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = Color(0xFF15803D)
+                                        color = if (isDark) Color(0xFF4ADE80) else Color(0xFF15803D)
                                     )
                                 }
                             }
 
-                            // আজকের বাকি লাভের টাকা (ছোট সাইজ)
                             Surface(
                                 modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(8.dp),
-                                color = Color(0xFFFEF3C7).copy(alpha = 0.7f),
-                                border = BorderStroke(1.dp, Color(0xFFFDE68A))
+                                shape = RoundedCornerShape(10.dp),
+                                color = TongGold.copy(alpha = if (isDark) 0.14f else 0.16f),
+                                border = BorderStroke(1.dp, TongGold.copy(alpha = 0.4f))
                             ) {
                                 Row(
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
@@ -787,7 +850,7 @@ fun DashboardScreen(
                                         Icon(
                                             Icons.Default.HourglassBottom,
                                             contentDescription = null,
-                                            tint = Color(0xFFB45309),
+                                            tint = TongGold,
                                             modifier = Modifier.size(13.dp)
                                         )
                                         Text(
@@ -795,7 +858,7 @@ fun DashboardScreen(
                                             style = MaterialTheme.typography.labelSmall,
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.SemiBold,
-                                            color = Color(0xFF92400E)
+                                            color = if (isDark) TongGoldLight else Color(0xFF92400E)
                                         )
                                     }
                                     Text(
@@ -803,7 +866,7 @@ fun DashboardScreen(
                                         style = MaterialTheme.typography.labelSmall,
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = Color(0xFFB45309)
+                                        color = if (isDark) TongGold else TongGoldDeep
                                     )
                                 }
                             }
@@ -811,7 +874,7 @@ fun DashboardScreen(
 
                         Spacer(modifier = Modifier.height(10.dp))
 
-                        // Quick Cash Operations Row (ক্যাশ জমা, ক্যাশ উত্তোলন, দিনশেষের বিক্রি ক্যাশ ক্লোজিং)
+                        // Quick Cash Operations Row
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -821,8 +884,9 @@ fun DashboardScreen(
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(34.dp),
-                                shape = RoundedCornerShape(8.dp),
-                                colors = ButtonDefaults.outlinedButtonColors(contentColor = ProfitGreen),
+                                shape = RoundedCornerShape(10.dp),
+                                border = BorderStroke(1.dp, if (isDark) Color(0xFF4ADE80).copy(alpha = 0.5f) else ProfitGreen),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = if (isDark) Color(0xFF4ADE80) else ProfitGreen),
                                 contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)
                             ) {
                                 Icon(Icons.Default.AddCircleOutline, contentDescription = null, modifier = Modifier.size(14.dp))
@@ -840,8 +904,9 @@ fun DashboardScreen(
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(34.dp),
-                                shape = RoundedCornerShape(8.dp),
-                                colors = ButtonDefaults.outlinedButtonColors(contentColor = LossRed),
+                                shape = RoundedCornerShape(10.dp),
+                                border = BorderStroke(1.dp, TongCrimsonLight.copy(alpha = 0.6f)),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = if (isDark) TongCrimsonSoftRose else LossRed),
                                 contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)
                             ) {
                                 Icon(Icons.Default.RemoveCircleOutline, contentDescription = null, modifier = Modifier.size(14.dp))
@@ -859,19 +924,20 @@ fun DashboardScreen(
                                 modifier = Modifier
                                     .weight(1.3f)
                                     .height(34.dp),
-                                shape = RoundedCornerShape(8.dp),
+                                shape = RoundedCornerShape(10.dp),
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = if (summary.todayUnclosedCash > 0) EmeraldPrimary else Color(0xFF64748B)
+                                    containerColor = if (summary.todayUnclosedCash > 0) TongCrimsonPrimary else Color(0xFF64748B)
                                 ),
                                 contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)
                             ) {
-                                Icon(Icons.Default.Payments, contentDescription = null, modifier = Modifier.size(14.dp))
+                                Icon(Icons.Default.Payments, contentDescription = null, modifier = Modifier.size(14.dp), tint = Color.White)
                                 Spacer(modifier = Modifier.width(3.dp))
                                 Text(
                                     text = if (language == "bn") "ক্যাশ ক্লোজিং" else "Closing",
                                     style = MaterialTheme.typography.labelSmall,
                                     fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White
                                 )
                             }
                         }
@@ -887,37 +953,34 @@ fun DashboardScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
             ) {
-                // Row 1: নগদ বিক্রি, বাকি খাতা, ক্যাশ খাতা
+                // Row 1: নগদ বিক্রি, বাকি খাতা, হিসাব ও ক্যাশ
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    // 1. নগদ বিক্রি
                     CoreGridActionCard(
                         title = if (language == "bn") "নগদ বিক্রি" else "Cash Sale",
-                        icon = Icons.Default.GridView,
-                        iconBg = Color(0xFFECFDF5),
-                        iconTint = EmeraldPrimary,
+                        icon = Icons.Default.PointOfSale,
+                        iconBg = TongCrimsonPrimary.copy(alpha = if (isDark) 0.25f else 0.12f),
+                        iconTint = if (isDark) TongCrimsonSoftRose else TongCrimsonPrimary,
                         modifier = Modifier.weight(1f),
                         onClick = onNavigateToPos
                     )
 
-                    // 2. বাকি খাতা
                     CoreGridActionCard(
                         title = if (language == "bn") "বাকি খাতা" else "Due Khata",
                         icon = Icons.Default.AccountBalanceWallet,
-                        iconBg = Color(0xFFFFF7ED),
-                        iconTint = DueOrange,
+                        iconBg = TongGold.copy(alpha = if (isDark) 0.22f else 0.14f),
+                        iconTint = if (isDark) TongGoldLight else TongGoldDeep,
                         modifier = Modifier.weight(1f),
                         onClick = onNavigateToDue
                     )
 
-                    // 3. হিসাব ও ক্যাশ
                     CoreGridActionCard(
                         title = if (language == "bn") "হিসাব ও ক্যাশ" else "Accounts",
                         icon = Icons.Default.Calculate,
-                        iconBg = Color(0xFFF0FDF4),
-                        iconTint = ProfitGreen,
+                        iconBg = ProfitGreen.copy(alpha = if (isDark) 0.22f else 0.12f),
+                        iconTint = if (isDark) Color(0xFF4ADE80) else ProfitGreen,
                         modifier = Modifier.weight(1f),
                         onClick = onNavigateToAccounts
                     )
@@ -930,32 +993,29 @@ fun DashboardScreen(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    // 4. স্টক ও পণ্য
                     CoreGridActionCard(
                         title = if (language == "bn") "স্টক ও পণ্য" else "Stock",
                         icon = Icons.Default.Inventory2,
-                        iconBg = Color(0xFFEFF6FF),
-                        iconTint = StockBlue,
+                        iconBg = StockBlue.copy(alpha = if (isDark) 0.22f else 0.12f),
+                        iconTint = if (isDark) Color(0xFF60A5FA) else StockBlue,
                         modifier = Modifier.weight(1f),
                         onClick = onNavigateToStock
                     )
 
-                    // 5. দোকান খরচ
                     CoreGridActionCard(
                         title = if (language == "bn") "দোকান খরচ" else "Expenses",
                         icon = Icons.Default.TrendingDown,
-                        iconBg = Color(0xFFFEF2F2),
-                        iconTint = LossRed,
+                        iconBg = LossRed.copy(alpha = if (isDark) 0.22f else 0.12f),
+                        iconTint = if (isDark) TongCrimsonSoftRose else LossRed,
                         modifier = Modifier.weight(1f),
                         onClick = onNavigateToExpenses
                     )
 
-                    // 6. লাভ ও রিপোর্ট
                     CoreGridActionCard(
                         title = if (language == "bn") "লাভ ও রিপোর্ট" else "Reports",
                         icon = Icons.Default.Assessment,
-                        iconBg = Color(0xFFFAF5FF),
-                        iconTint = Color(0xFF7C3AED),
+                        iconBg = Color(0xFF7C3AED).copy(alpha = if (isDark) 0.24f else 0.12f),
+                        iconTint = if (isDark) Color(0xFFC4B5FD) else Color(0xFF7C3AED),
                         modifier = Modifier.weight(1f),
                         onClick = { showBusinessSummaryDetailDialog = true }
                     )
@@ -963,18 +1023,18 @@ fun DashboardScreen(
             }
         }
 
-        // Tailor Measurement Khata Banner Card (কামিজ, সেলোয়ার, ফ্রক, পেটিকোট, ব্লাউজ ইত্যাদি)
+        // Tailor Measurement Khata Banner Card (Gold & Crimson Ribbon Banner)
         item {
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 6.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .padding(horizontal = 16.dp, vertical = 4.dp)
+                    .clip(RoundedCornerShape(16.dp))
                     .clickable { onNavigateToTailor() },
                 colors = CardDefaults.cardColors(
-                    containerColor = EmeraldPrimary.copy(alpha = 0.08f)
+                    containerColor = if (isDark) TongCrimsonPrimary.copy(alpha = 0.18f) else Color(0xFFFFF8F6)
                 ),
-                border = BorderStroke(1.dp, EmeraldPrimary.copy(alpha = 0.35f))
+                border = BorderStroke(1.dp, TongGold.copy(alpha = 0.45f))
             ) {
                 Row(
                     modifier = Modifier
@@ -989,14 +1049,15 @@ fun DashboardScreen(
                     ) {
                         Surface(
                             shape = CircleShape,
-                            color = EmeraldPrimary,
+                            color = TongCrimsonPrimary,
+                            border = BorderStroke(1.2.dp, TongGold.copy(alpha = 0.7f)),
                             modifier = Modifier.size(42.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     Icons.Default.Straighten,
                                     contentDescription = null,
-                                    tint = Color.White,
+                                    tint = TongGoldLight,
                                     modifier = Modifier.size(22.dp)
                                 )
                             }
@@ -1008,19 +1069,19 @@ fun DashboardScreen(
                                     text = if (language == "bn") "দর্জি ও জামার মাপ খাতা" else "Tailor & Measurements",
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = EmeraldPrimary
+                                    color = if (isDark) Color.White else TongCrimsonPrimary
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Surface(
-                                    shape = RoundedCornerShape(4.dp),
-                                    color = EmeraldPrimary
+                                    shape = RoundedCornerShape(6.dp),
+                                    color = TongGold
                                 ) {
                                     Text(
                                         text = if (language == "bn") "নতুন" else "NEW",
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp),
                                         fontSize = 10.sp,
-                                        color = Color.White,
-                                        fontWeight = FontWeight.Bold
+                                        color = TongCrimsonDark,
+                                        fontWeight = FontWeight.ExtraBold
                                     )
                                 }
                             }
@@ -1037,7 +1098,7 @@ fun DashboardScreen(
                     Icon(
                         Icons.Default.ChevronRight,
                         contentDescription = null,
-                        tint = EmeraldPrimary
+                        tint = if (isDark) TongGoldLight else TongCrimsonPrimary
                     )
                 }
             }
@@ -1066,7 +1127,7 @@ fun DashboardScreen(
                             text = if (language == "bn") "সব দেখুন" else "See All",
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
-                            color = EmeraldPrimary
+                            color = if (isDark) TongGoldLight else TongCrimsonPrimary
                         )
                     }
                 }
@@ -1078,48 +1139,43 @@ fun DashboardScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // Service 1: স্টক ইন
                     ServiceCircleItem(
                         title = if (language == "bn") "স্টক ইন" else "Stock In",
                         icon = Icons.Default.AddBox,
-                        bgColor = Color(0xFFEFF6FF),
-                        iconTint = StockBlue,
+                        bgColor = StockBlue.copy(alpha = if (isDark) 0.22f else 0.12f),
+                        iconTint = if (isDark) Color(0xFF60A5FA) else StockBlue,
                         onClick = onOpenStockInDialog
                     )
 
-                    // Service 2: ডিজিটাল মেমো
                     ServiceCircleItem(
                         title = if (language == "bn") "ডিজিটাল মেমো" else "Invoices",
                         icon = Icons.Default.Receipt,
-                        bgColor = Color(0xFFF0FDF4),
-                        iconTint = ProfitGreen,
+                        bgColor = ProfitGreen.copy(alpha = if (isDark) 0.22f else 0.12f),
+                        iconTint = if (isDark) Color(0xFF4ADE80) else ProfitGreen,
                         onClick = { showAllMemosDialog = true }
                     )
 
-                    // Service 3: বাকি তাগাদা
                     ServiceCircleItem(
                         title = if (language == "bn") "বাকি তাগাদা" else "Due SMS",
                         icon = Icons.Default.Sms,
-                        bgColor = Color(0xFFFFFBEB),
-                        iconTint = DueOrange,
+                        bgColor = TongGold.copy(alpha = if (isDark) 0.22f else 0.14f),
+                        iconTint = if (isDark) TongGoldLight else TongGoldDeep,
                         onClick = { showDueSmsReminderDialog = true }
                     )
 
-                    // Service 4: ব্যাকআপ
                     ServiceCircleItem(
                         title = if (language == "bn") "ডাটা ব্যাকআপ" else "Backup",
                         icon = Icons.Default.CloudSync,
-                        bgColor = Color(0xFFF5F3FF),
-                        iconTint = Color(0xFF7C3AED),
+                        bgColor = Color(0xFF7C3AED).copy(alpha = if (isDark) 0.24f else 0.12f),
+                        iconTint = if (isDark) Color(0xFFC4B5FD) else Color(0xFF7C3AED),
                         onClick = { showCloudBackupInfoDialog = true }
                     )
 
-                    // Service 5: ক্যাশ জমা
                     ServiceCircleItem(
                         title = if (language == "bn") "ক্যাশ জমা" else "Cash In",
                         icon = Icons.Default.AccountBalanceWallet,
-                        bgColor = Color(0xFFECFDF5),
-                        iconTint = EmeraldPrimary,
+                        bgColor = TongCrimsonPrimary.copy(alpha = if (isDark) 0.25f else 0.12f),
+                        iconTint = if (isDark) TongCrimsonSoftRose else TongCrimsonPrimary,
                         onClick = { showAddCashDialog = true }
                     )
                 }
@@ -1149,14 +1205,13 @@ fun DashboardScreen(
                             text = if (language == "bn") "সব দেখুন" else "See All",
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
-                            color = EmeraldPrimary
+                            color = if (isDark) TongGoldLight else TongCrimsonPrimary
                         )
                     }
                 }
 
                 Spacer(modifier = Modifier.height(10.dp))
 
-                // Financial Overview 2x2 Grid (আজকের নিট লাভ, আজকের দোকান খরচ, মোট বকেয়া বাকি, মোট স্টক মূল্য)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -1165,14 +1220,14 @@ fun DashboardScreen(
                         title = if (language == "bn") "আজকের নিট লাভ" else "Today's Profit",
                         value = CalculationHelper.formatCurrency(summary.todayProfit, currency),
                         icon = Icons.AutoMirrored.Filled.TrendingUp,
-                        iconColor = if (summary.todayProfit >= 0) ProfitGreen else LossRed,
+                        iconColor = if (summary.todayProfit >= 0) (if (isDark) Color(0xFF4ADE80) else ProfitGreen) else LossRed,
                         modifier = Modifier.weight(1f)
                     )
                     MetricCard(
                         title = if (language == "bn") "আজকের দোকান খরচ" else "Today's Expenses",
                         value = CalculationHelper.formatCurrency(summary.todayExpenses, currency),
                         icon = Icons.Default.TrendingDown,
-                        iconColor = LossRed,
+                        iconColor = if (isDark) TongCrimsonSoftRose else LossRed,
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -1187,14 +1242,14 @@ fun DashboardScreen(
                         title = if (language == "bn") "মোট বকেয়া বাকি" else "Total Due",
                         value = "$currency${summary.totalOutstandingDue.toIntOrNull() ?: summary.totalOutstandingDue}",
                         icon = Icons.Default.AccountBalanceWallet,
-                        iconColor = DueOrange,
+                        iconColor = TongGold,
                         modifier = Modifier.weight(1f)
                     )
                     MetricCard(
                         title = if (language == "bn") "দোকানের মোট স্টক" else "Total Stock Value",
                         value = "$currency${summary.totalStockValue.toIntOrNull() ?: summary.totalStockValue}",
                         icon = Icons.Default.Inventory2,
-                        iconColor = StockBlue,
+                        iconColor = if (isDark) Color(0xFF60A5FA) else StockBlue,
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -1205,10 +1260,14 @@ fun DashboardScreen(
         if (lowStockItems.isNotEmpty()) {
             item {
                 Card(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
                     shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFEF3C7)),
-                    border = CardDefaults.outlinedCardBorder().copy(brush = Brush.horizontalGradient(listOf(Color(0xFFF59E0B), Color(0xFFEA580C))))
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (isDark) TongGold.copy(alpha = 0.14f) else Color(0xFFFEF3C7)
+                    ),
+                    border = BorderStroke(1.dp, TongGold.copy(alpha = 0.5f))
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Row(
@@ -1220,20 +1279,20 @@ fun DashboardScreen(
                                 Icon(
                                     Icons.Default.WarningAmber,
                                     contentDescription = "Warning",
-                                    tint = Color(0xFFB45309)
+                                    tint = if (isDark) TongGoldLight else TongGoldDeep
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
                                     text = if (language == "bn") "জরুরী কম স্টক সতর্কতা (${lowStockItems.size})" else "Low Stock Alert (${lowStockItems.size})",
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF92400E)
+                                    color = if (isDark) TongGoldLight else Color(0xFF92400E)
                                 )
                             }
                             TextButton(onClick = onNavigateToStock) {
                                 Text(
                                     text = if (language == "bn") "সব দেখুন" else "View All",
-                                    color = Color(0xFFB45309),
+                                    color = if (isDark) TongGold else TongGoldDeep,
                                     fontWeight = FontWeight.Bold
                                 )
                             }
@@ -1246,8 +1305,8 @@ fun DashboardScreen(
                             items(lowStockItems) { prod ->
                                 Surface(
                                     shape = RoundedCornerShape(10.dp),
-                                    color = Color.White,
-                                    border = CardDefaults.outlinedCardBorder()
+                                    color = if (isDark) TongDarkCard else Color.White,
+                                    border = BorderStroke(1.dp, if (isDark) TongDarkBorder else CardBorder)
                                 ) {
                                     Row(
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -1258,12 +1317,12 @@ fun DashboardScreen(
                                                 text = prod.name,
                                                 style = MaterialTheme.typography.bodySmall,
                                                 fontWeight = FontWeight.Bold,
-                                                color = Color(0xFF1E293B)
+                                                color = if (isDark) Color.White else Color(0xFF1E293B)
                                             )
                                             Text(
                                                 text = "${if (language == "bn") "বাকি আছে: " else "Left: "}${prod.stockQuantity.toIntOrNull() ?: prod.stockQuantity} ${prod.unit}",
                                                 style = MaterialTheme.typography.labelSmall,
-                                                color = LossRed,
+                                                color = if (isDark) TongCrimsonSoftRose else LossRed,
                                                 fontWeight = FontWeight.Bold
                                             )
                                         }
@@ -1279,11 +1338,13 @@ fun DashboardScreen(
         // 5.5. Today's Due Sales & Customers (আজকে কার কতো টাকার কোন পণ্যের বাকি নিয়েছে)
         item {
             Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, Color(0xFFFDBA74).copy(alpha = 0.6f)),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                border = BorderStroke(1.dp, TongGold.copy(alpha = if (isDark) 0.35f else 0.45f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
                     Row(
@@ -1291,17 +1352,17 @@ fun DashboardScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
                             Box(
                                 modifier = Modifier
                                     .size(36.dp)
-                                    .background(Color(0xFFFFF7ED), CircleShape),
+                                    .background(TongGold.copy(alpha = if (isDark) 0.22f else 0.14f), CircleShape),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     Icons.Default.AccountBalanceWallet,
                                     contentDescription = null,
-                                    tint = DueOrange,
+                                    tint = if (isDark) TongGoldLight else TongGoldDeep,
                                     modifier = Modifier.size(20.dp)
                                 )
                             }
@@ -1316,7 +1377,7 @@ fun DashboardScreen(
                                 Text(
                                     text = if (language == "bn") "আজকের মোট বাকি: $currency${summary.todayDueSales.toIntOrNull() ?: summary.todayDueSales} (ক্যাশে যোগ হয়নি)" else "Today's Due: $currency${summary.todayDueSales}",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = DueOrange,
+                                    color = if (isDark) TongGoldLight else TongGoldDeep,
                                     fontWeight = FontWeight.SemiBold
                                 )
                             }
@@ -1325,7 +1386,7 @@ fun DashboardScreen(
                         TextButton(onClick = onNavigateToDue) {
                             Text(
                                 text = if (language == "bn") "বাকি খাতা" else "Due Khata",
-                                color = DueOrange,
+                                color = if (isDark) TongGoldLight else TongCrimsonPrimary,
                                 fontWeight = FontWeight.Bold,
                                 style = MaterialTheme.typography.labelSmall
                             )
@@ -1335,21 +1396,21 @@ fun DashboardScreen(
                     if (todayDueSalesList.isEmpty()) {
                         Spacer(modifier = Modifier.height(8.dp))
                         Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = Color(0xFFFAFAFA),
-                            border = CardDefaults.outlinedCardBorder(),
+                            shape = RoundedCornerShape(12.dp),
+                            color = if (isDark) TongDarkBg else TongLightSoft,
+                            border = BorderStroke(1.dp, if (isDark) TongDarkBorder else CardBorder),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
                                 modifier = Modifier.padding(12.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(Icons.Default.CheckCircle, contentDescription = null, tint = ProfitGreen, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Default.CheckCircle, contentDescription = null, tint = if (isDark) Color(0xFF4ADE80) else ProfitGreen, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
                                     text = if (language == "bn") "আজকে নতুন কোনো বাকি দেওয়া হয়নি।" else "No credit sales recorded today.",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.outline
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
@@ -1366,8 +1427,8 @@ fun DashboardScreen(
 
                                 Surface(
                                     shape = RoundedCornerShape(12.dp),
-                                    color = Color(0xFFFFFBEB),
-                                    border = BorderStroke(1.dp, Color(0xFFFDE68A)),
+                                    color = TongGold.copy(alpha = if (isDark) 0.12f else 0.10f),
+                                    border = BorderStroke(1.dp, TongGold.copy(alpha = 0.4f)),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Column(modifier = Modifier.padding(10.dp)) {
@@ -1381,13 +1442,13 @@ fun DashboardScreen(
                                                     text = tx.customerName.ifBlank { "কাস্টমার" },
                                                     style = MaterialTheme.typography.titleSmall,
                                                     fontWeight = FontWeight.Bold,
-                                                    color = Color(0xFF78350F)
+                                                    color = if (isDark) Color.White else Color(0xFF78350F)
                                                 )
                                                 if (tx.customerPhone.isNotBlank()) {
                                                     Text(
                                                         text = "📞 ${tx.customerPhone}",
                                                         style = MaterialTheme.typography.labelSmall,
-                                                        color = Color(0xFF92400E)
+                                                        color = if (isDark) TongGoldLight else Color(0xFF92400E)
                                                     )
                                                 }
                                             }
@@ -1397,35 +1458,34 @@ fun DashboardScreen(
                                                     text = "আজকের বাকি: $currency${tx.dueAmount.toIntOrNull() ?: tx.dueAmount}",
                                                     style = MaterialTheme.typography.titleSmall,
                                                     fontWeight = FontWeight.Bold,
-                                                    color = LossRed
+                                                    color = if (isDark) TongCrimsonSoftRose else LossRed
                                                 )
                                                 Text(
                                                     text = "মোট বর্তমান বকেয়া: $currency${custTotalDue.toIntOrNull() ?: custTotalDue}",
                                                     style = MaterialTheme.typography.labelSmall,
                                                     fontWeight = FontWeight.Bold,
-                                                    color = Color(0xFFB45309)
+                                                    color = if (isDark) TongGoldLight else TongGoldDeep
                                                 )
                                             }
                                         }
 
-                                        Spacer(modifier = Modifier.height(4.dp))
-                                        // Product detail
+                                        Spacer(modifier = Modifier.height(6.dp))
                                         Surface(
-                                            shape = RoundedCornerShape(6.dp),
-                                            color = Color.White,
-                                            border = CardDefaults.outlinedCardBorder(),
+                                            shape = RoundedCornerShape(8.dp),
+                                            color = if (isDark) TongDarkCard else Color.White,
+                                            border = BorderStroke(1.dp, if (isDark) TongDarkBorder else CardBorder),
                                             modifier = Modifier.fillMaxWidth()
                                         ) {
                                             Row(
-                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
                                                 verticalAlignment = Alignment.CenterVertically
                                             ) {
-                                                Icon(Icons.Default.ShoppingBag, contentDescription = null, tint = StockBlue, modifier = Modifier.size(14.dp))
+                                                Icon(Icons.Default.ShoppingBag, contentDescription = null, tint = if (isDark) Color(0xFF60A5FA) else StockBlue, modifier = Modifier.size(14.dp))
                                                 Spacer(modifier = Modifier.width(4.dp))
                                                 Text(
                                                     text = "পণ্য: ${tx.productName} (${tx.quantity.toIntOrNull() ?: tx.quantity} ${tx.unit}) • মোট বিল: $currency${tx.totalAmount.toIntOrNull() ?: tx.totalAmount} (জমা: $currency${tx.paidAmount.toIntOrNull() ?: tx.paidAmount})",
                                                     style = MaterialTheme.typography.labelSmall,
-                                                    color = Color(0xFF334155),
+                                                    color = if (isDark) Color(0xFFE2E8F0) else Color(0xFF334155),
                                                     maxLines = 2
                                                 )
                                             }
@@ -1433,7 +1493,6 @@ fun DashboardScreen(
 
                                         Spacer(modifier = Modifier.height(6.dp))
 
-                                        // SMS and WhatsApp Actions for this specific customer
                                         Row(
                                             modifier = Modifier.fillMaxWidth(),
                                             horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -1463,14 +1522,14 @@ fun DashboardScreen(
                                                         message = smsMsg
                                                     )
                                                 },
-                                                colors = ButtonDefaults.buttonColors(containerColor = DueOrange),
+                                                colors = ButtonDefaults.buttonColors(containerColor = TongCrimsonPrimary),
                                                 shape = RoundedCornerShape(8.dp),
                                                 modifier = Modifier.weight(1f),
                                                 contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)
                                             ) {
-                                                Icon(Icons.Default.Send, contentDescription = null, modifier = Modifier.size(14.dp))
+                                                Icon(Icons.Default.Send, contentDescription = null, modifier = Modifier.size(14.dp), tint = TongGoldLight)
                                                 Spacer(modifier = Modifier.width(4.dp))
-                                                Text(if (language == "bn") "এসএমএস পাঠান" else "Send SMS", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                                                Text(if (language == "bn") "এসএমএস পাঠান" else "Send SMS", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color.White)
                                             }
 
                                             OutlinedButton(
@@ -1481,7 +1540,8 @@ fun DashboardScreen(
                                                         message = smsMsg
                                                     )
                                                 },
-                                                colors = ButtonDefaults.outlinedButtonColors(contentColor = ProfitGreen),
+                                                border = BorderStroke(1.dp, if (isDark) Color(0xFF4ADE80).copy(alpha = 0.5f) else ProfitGreen),
+                                                colors = ButtonDefaults.outlinedButtonColors(contentColor = if (isDark) Color(0xFF4ADE80) else ProfitGreen),
                                                 shape = RoundedCornerShape(8.dp),
                                                 modifier = Modifier.weight(1f),
                                                 contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp)
@@ -1503,10 +1563,12 @@ fun DashboardScreen(
         // 6. Interactive Date-Wise Transactions Explorer & Ledger
         item {
             Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
             ) {
                 Column(
                     modifier = Modifier
@@ -1559,9 +1621,10 @@ fun DashboardScreen(
                                 onClick = { showAllMemosDialog = true },
                                 shape = RoundedCornerShape(8.dp),
                                 colors = ButtonDefaults.filledTonalButtonColors(
-                                    containerColor = Color(0xFFE0F2FE),
-                                    contentColor = Color(0xFF0369A1)
+                                    containerColor = if (isDark) TongGold.copy(alpha = 0.16f) else TongGold.copy(alpha = 0.14f),
+                                    contentColor = if (isDark) TongGoldLight else TongGoldDeep
                                 ),
+                                border = BorderStroke(1.dp, TongGold.copy(alpha = 0.45f)),
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
                                 modifier = Modifier.height(32.dp)
                             ) {
@@ -1847,7 +1910,7 @@ fun DashboardScreen(
                                     text = "$currency${filteredTotalSales.toIntOrNull() ?: filteredTotalSales}",
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = EmeraldPrimary
+                                    color = if (isDark) TongGoldLight else TongCrimsonPrimary
                                 )
                             }
 
@@ -1914,10 +1977,12 @@ fun DashboardScreen(
         if (filteredTransactions.isEmpty()) {
             item {
                 Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                    shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                 ) {
                     Box(
                         modifier = Modifier
@@ -1944,7 +2009,7 @@ fun DashboardScreen(
                                 Text(
                                     text = if (language == "bn") "দোকানে মোট ${allTransactions.size} টি পূর্বের লেনদেন সংরক্ষিত আছে" else "Your shop has ${allTransactions.size} past transactions saved",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = EmeraldPrimary,
+                                    color = if (isDark) TongGoldLight else TongCrimsonPrimary,
                                     fontWeight = FontWeight.SemiBold
                                 )
                                 Spacer(modifier = Modifier.height(10.dp))
@@ -1958,20 +2023,21 @@ fun DashboardScreen(
                                             selectedTypeFilter = "ALL"
                                             txSearchQuery = ""
                                         },
-                                        shape = RoundedCornerShape(8.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
+                                        shape = RoundedCornerShape(10.dp),
+                                        colors = ButtonDefaults.buttonColors(containerColor = TongCrimsonPrimary)
                                     ) {
-                                        Icon(Icons.Default.History, contentDescription = null, modifier = Modifier.size(16.dp))
+                                        Icon(Icons.Default.History, contentDescription = null, modifier = Modifier.size(16.dp), tint = TongGoldLight)
                                         Spacer(modifier = Modifier.width(6.dp))
                                         Text(
                                             text = if (language == "bn") "সব সময়ের লেনদেন দেখুন" else "View All Transactions",
-                                            fontWeight = FontWeight.Bold
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color.White
                                         )
                                     }
 
                                     OutlinedButton(
                                         onClick = { showAllMemosDialog = true },
-                                        shape = RoundedCornerShape(8.dp)
+                                        shape = RoundedCornerShape(10.dp)
                                     ) {
                                         Icon(Icons.Default.Receipt, contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(modifier = Modifier.width(6.dp))
@@ -1990,14 +2056,17 @@ fun DashboardScreen(
             groupedTransactions.forEach { (dateHeader, txsInGroup) ->
                 item {
                     Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
-                        modifier = Modifier.fillMaxWidth()
+                        shape = RoundedCornerShape(10.dp),
+                        color = TongCrimsonPrimary.copy(alpha = if (isDark) 0.24f else 0.10f),
+                        border = BorderStroke(1.dp, TongGold.copy(alpha = 0.35f)),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp)
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                                .padding(horizontal = 12.dp, vertical = 7.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -2005,7 +2074,7 @@ fun DashboardScreen(
                                 Icon(
                                     Icons.Default.Event,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
+                                    tint = if (isDark) TongGoldLight else TongCrimsonPrimary,
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
@@ -2019,22 +2088,24 @@ fun DashboardScreen(
                             Text(
                                 text = "${txsInGroup.size} ${if (language == "bn") "টি লেনদেন" else "txs"}",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary,
-                                fontWeight = FontWeight.SemiBold
+                                color = if (isDark) TongGoldLight else TongCrimsonPrimary,
+                                fontWeight = FontWeight.Bold
                             )
                         }
                     }
                 }
 
                 items(txsInGroup) { tx ->
-                    TransactionFeedItem(
-                        tx = tx,
-                        currency = currency,
-                        language = language,
-                        onClick = {
-                            editingTransaction = tx
-                        }
-                    )
+                    Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                        TransactionFeedItem(
+                            tx = tx,
+                            currency = currency,
+                            language = language,
+                            onClick = {
+                                editingTransaction = tx
+                            }
+                        )
+                    }
                 }
             }
         }
@@ -3279,6 +3350,7 @@ fun TransactionFeedItem(
     language: String,
     onClick: (() -> Unit)? = null
 ) {
+    val isDark = LocalIsDarkTheme.current
     val context = LocalContext.current
     val dateStr = remember(tx.timestamp) {
         SimpleDateFormat("d MMM yyyy, hh:mm a", Locale.getDefault()).format(Date(tx.timestamp))
@@ -3297,22 +3369,24 @@ fun TransactionFeedItem(
     val realizedProfit = if (isSale) tx.profitAmount * cashRatio else 0.0
     val dueProfit = if (isSale) tx.profitAmount * (1.0 - cashRatio) else 0.0
 
+    val badgeColor = when {
+        isFullDue -> LossRed
+        isPartialDue -> TongGold
+        isSale -> ProfitGreen
+        isStockIn -> StockBlue
+        else -> Color(0xFF64748B)
+    }
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(1.dp),
+        elevation = CardDefaults.cardElevation(2.dp),
         border = BorderStroke(
             1.dp,
-            when {
-                isFullDue -> Color(0xFFFECACA)
-                isPartialDue -> Color(0xFFFED7AA)
-                isSale -> Color(0xFFBBF7D0)
-                isStockIn -> Color(0xFFBFDBFE)
-                else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-            }
+            badgeColor.copy(alpha = if (isDark) 0.42f else 0.35f)
         )
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
@@ -3322,29 +3396,13 @@ fun TransactionFeedItem(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Type Badge
                 Surface(
-                    shape = RoundedCornerShape(6.dp),
-                    color = when {
-                        isFullDue -> Color(0xFFFEF2F2)
-                        isPartialDue -> Color(0xFFFFF7ED)
-                        isSale -> Color(0xFFF0FDF4)
-                        isStockIn -> Color(0xFFEFF6FF)
-                        else -> Color(0xFFF8FAFC)
-                    },
-                    border = BorderStroke(
-                        1.dp,
-                        when {
-                            isFullDue -> Color(0xFFFECACA)
-                            isPartialDue -> Color(0xFFFFEDD5)
-                            isSale -> Color(0xFFDCFCE7)
-                            isStockIn -> Color(0xFFDBEAFE)
-                            else -> Color(0xFFE2E8F0)
-                        }
-                    )
+                    shape = RoundedCornerShape(8.dp),
+                    color = badgeColor.copy(alpha = if (isDark) 0.18f else 0.10f),
+                    border = BorderStroke(1.dp, badgeColor.copy(alpha = 0.35f))
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
@@ -3354,13 +3412,7 @@ fun TransactionFeedItem(
                                 else -> Icons.Default.Inventory
                             },
                             contentDescription = null,
-                            tint = when {
-                                isFullDue -> LossRed
-                                isPartialDue -> DueOrange
-                                isSale -> ProfitGreen
-                                isStockIn -> StockBlue
-                                else -> Color(0xFF64748B)
-                            },
+                            tint = if (isDark && isPartialDue) TongGoldLight else badgeColor,
                             modifier = Modifier.size(12.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
@@ -3374,13 +3426,7 @@ fun TransactionFeedItem(
                             },
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Bold,
-                            color = when {
-                                isFullDue -> LossRed
-                                isPartialDue -> DueOrange
-                                isSale -> ProfitGreen
-                                isStockIn -> StockBlue
-                                else -> Color(0xFF64748B)
-                            }
+                            color = if (isDark && isPartialDue) TongGoldLight else if (isDark && isFullDue) TongCrimsonSoftRose else if (isDark && isSale) Color(0xFF4ADE80) else if (isDark && isStockIn) Color(0xFF60A5FA) else badgeColor
                         )
                     }
                 }
@@ -3430,7 +3476,7 @@ fun TransactionFeedItem(
                             Icon(
                                 Icons.Default.Person,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = if (isDark) TongGoldLight else TongCrimsonPrimary,
                                 modifier = Modifier.size(12.dp)
                             )
                             Spacer(modifier = Modifier.width(3.dp))
@@ -3438,7 +3484,7 @@ fun TransactionFeedItem(
                                 text = "${if (language == "bn") "কাস্টমার: " else "Customer: "}${tx.customerName}${if (tx.customerPhone.isNotBlank()) " (${tx.customerPhone})" else ""}",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.primary
+                                color = if (isDark) TongGoldLight else TongCrimsonPrimary
                             )
                         }
                     }
@@ -3455,7 +3501,7 @@ fun TransactionFeedItem(
                         Text(
                             text = "${if (language == "bn") "নোট: " else "Note: "}${tx.note}",
                             style = MaterialTheme.typography.labelSmall,
-                            color = Color(0xFF64748B)
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -3471,7 +3517,7 @@ fun TransactionFeedItem(
                         text = "$currency${tx.totalAmount.toIntOrNull() ?: tx.totalAmount}",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.ExtraBold,
-                        color = if (isSale) MaterialTheme.colorScheme.onSurface else Color(0xFF1E293B)
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
             }
@@ -3481,63 +3527,61 @@ fun TransactionFeedItem(
             // Structured Mizan Ledger Breakdown (Cash vs Due vs Profit)
             Surface(
                 shape = RoundedCornerShape(10.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                color = if (isDark) TongDarkBg else TongLightSoft,
+                border = BorderStroke(0.5.dp, if (isDark) TongDarkBorder else CardBorder),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                        .padding(horizontal = 10.dp, vertical = 7.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     if (isSale) {
-                        // 1. নগদ জমা
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
                                 text = if (language == "bn") "নগদ জমা" else "Cash Paid",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = Color(0xFF166534)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
                                 text = "+$currency${tx.paidAmount.toIntOrNull() ?: tx.paidAmount}",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = ProfitGreen
+                                color = if (isDark) Color(0xFF4ADE80) else ProfitGreen
                             )
                         }
 
                         VerticalDivider(modifier = Modifier.height(22.dp), color = MaterialTheme.colorScheme.outlineVariant)
 
-                        // 2. বাকি
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
                                 text = if (language == "bn") "বাকি" else "Due",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = if (tx.dueAmount > 0) Color(0xFF9A3412) else Color(0xFF166534)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
                                 text = if (tx.dueAmount > 0) "$currency${tx.dueAmount.toIntOrNull() ?: tx.dueAmount}" else (if (language == "bn") "নেই" else "None"),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = if (tx.dueAmount > 0) DueOrange else ProfitGreen
+                                color = if (tx.dueAmount > 0) (if (isDark) TongGoldLight else DueOrange) else (if (isDark) Color(0xFF4ADE80) else ProfitGreen)
                             )
                         }
 
                         VerticalDivider(modifier = Modifier.height(22.dp), color = MaterialTheme.colorScheme.outlineVariant)
 
-                        // 3. লাভ (নগদ লাভ ও বাকির লাভ)
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
                                 text = if (language == "bn") "নগদ লাভ" else "Cash Profit",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = Color(0xFF15803D)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
                                 text = "$currency${realizedProfit.toIntOrNull() ?: String.format(Locale.US, "%.1f", realizedProfit)}",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = if (realizedProfit >= 0) ProfitGreen else LossRed
+                                color = if (realizedProfit >= 0) (if (isDark) Color(0xFF4ADE80) else ProfitGreen) else LossRed
                             )
                         }
 
@@ -3547,18 +3591,17 @@ fun TransactionFeedItem(
                                 Text(
                                     text = if (language == "bn") "বাকির লাভ" else "Due Profit",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = Color(0xFFB45309)
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
                                     text = "$currency${dueProfit.toIntOrNull() ?: String.format(Locale.US, "%.1f", dueProfit)}",
                                     style = MaterialTheme.typography.labelMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = DueOrange
+                                    color = if (isDark) TongGoldLight else TongGoldDeep
                                 )
                             }
                         }
                     } else {
-                        // Stock In details
                         Column {
                             Text(
                                 text = if (language == "bn") "ক্রয়কৃত পরিমাণ" else "Purchased Qty",
@@ -3569,7 +3612,7 @@ fun TransactionFeedItem(
                                 text = "${tx.quantity.toIntOrNull() ?: tx.quantity} ${tx.unit}",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = StockBlue
+                                color = if (isDark) Color(0xFF60A5FA) else StockBlue
                             )
                         }
                         Column(horizontalAlignment = Alignment.End) {
@@ -3581,14 +3624,14 @@ fun TransactionFeedItem(
                             Text(
                                 text = tx.paymentMethod,
                                 style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
                     }
                 }
             }
 
-            // Action Row: Quick buttons for edit, view invoice, SMS
             if (isSale) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Row(
@@ -3610,9 +3653,9 @@ fun TransactionFeedItem(
                             contentPadding = PaddingValues(horizontal = 6.dp, vertical = 2.dp),
                             modifier = Modifier.height(28.dp)
                         ) {
-                            Icon(Icons.Default.Share, contentDescription = "Share", modifier = Modifier.size(12.dp), tint = MaterialTheme.colorScheme.primary)
+                            Icon(Icons.Default.Share, contentDescription = "Share", modifier = Modifier.size(12.dp), tint = if (isDark) TongGoldLight else TongCrimsonPrimary)
                             Spacer(modifier = Modifier.width(3.dp))
-                            Text(if (language == "bn") "শেয়ার" else "Share", style = MaterialTheme.typography.labelSmall)
+                            Text(if (language == "bn") "শেয়ার" else "Share", style = MaterialTheme.typography.labelSmall, color = if (isDark) TongGoldLight else TongCrimsonPrimary)
                         }
                         Spacer(modifier = Modifier.width(4.dp))
                     }
@@ -3620,7 +3663,7 @@ fun TransactionFeedItem(
                     OutlinedButton(
                         onClick = { onClick?.invoke() },
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-                        shape = RoundedCornerShape(6.dp),
+                        shape = RoundedCornerShape(8.dp),
                         modifier = Modifier.height(28.dp)
                     ) {
                         Icon(Icons.Default.Edit, contentDescription = "Edit", modifier = Modifier.size(12.dp))
@@ -3646,13 +3689,14 @@ fun CoreGridActionCard(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    val isDark = LocalIsDarkTheme.current
     Card(
         onClick = onClick,
-        modifier = modifier.height(88.dp),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        modifier = modifier.height(90.dp),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = if (isDark) TongDarkCard else Color.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        border = BorderStroke(1.dp, CardBorder)
+        border = BorderStroke(1.dp, if (isDark) TongDarkBorder else CardBorder)
     ) {
         Column(
             modifier = Modifier
@@ -3664,7 +3708,8 @@ fun CoreGridActionCard(
             Surface(
                 shape = CircleShape,
                 color = iconBg,
-                modifier = Modifier.size(38.dp)
+                border = BorderStroke(0.8.dp, iconTint.copy(alpha = 0.25f)),
+                modifier = Modifier.size(40.dp)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(

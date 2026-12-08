@@ -90,11 +90,14 @@ fun EditOrReturnSaleDialog(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.weight(1f)
                     ) {
+                        val isDarkEdit = LocalIsDarkTheme.current
                         Box(
                             modifier = Modifier
                                 .size(38.dp)
                                 .background(
-                                    if (isSale) MaterialTheme.colorScheme.primaryContainer else Color(0xFFEFF6FF),
+                                    if (isSale) MaterialTheme.colorScheme.primaryContainer
+                                    else if (isDarkEdit) StockBlue.copy(alpha = 0.2f)
+                                    else Color(0xFFEFF6FF),
                                     CircleShape
                                 ),
                             contentAlignment = Alignment.Center
@@ -161,13 +164,17 @@ fun EditOrReturnSaleDialog(
                             )
                             Surface(
                                 shape = RoundedCornerShape(6.dp),
-                                color = if (isSale) Color(0xFFDCFCE7) else Color(0xFFDBEAFE)
+                                color = if (LocalIsDarkTheme.current) {
+                                    if (isSale) ProfitGreen.copy(alpha = 0.2f) else StockBlue.copy(alpha = 0.2f)
+                                } else {
+                                    if (isSale) Color(0xFFDCFCE7) else Color(0xFFDBEAFE)
+                                }
                             ) {
                                 Text(
                                     text = "$currency${transaction.totalAmount.toIntOrNull() ?: transaction.totalAmount}",
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = if (isSale) Color(0xFF15803D) else StockBlue,
+                                    color = if (isSale) ProfitGreen else StockBlue,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                                 )
                             }
@@ -565,8 +572,8 @@ fun EditOrReturnSaleDialog(
                     "DELETE" -> {
                         Surface(
                             shape = RoundedCornerShape(10.dp),
-                            color = Color(0xFFFEF2F2),
-                            border = BorderStroke(1.dp, Color(0xFFFECACA)),
+                            color = if (LocalIsDarkTheme.current) LossRed.copy(alpha = 0.16f) else Color(0xFFFEF2F2),
+                            border = BorderStroke(1.dp, LossRed.copy(alpha = 0.4f)),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(modifier = Modifier.padding(12.dp)) {

@@ -276,6 +276,7 @@ fun CustomerLedgerScreen(
         filteredEntries.filter { it.type == "COLLECTED" }.sumOf { it.amount }
     }
     val netBalance = totalCollected - totalGiven
+    val isDark = LocalIsDarkTheme.current
 
     Scaffold(
         topBar = {
@@ -298,7 +299,15 @@ fun CustomerLedgerScreen(
                         } else {
                             Surface(
                                 shape = CircleShape,
-                                color = if (currentCustomer.totalDue > 0.01) Color(0xFFFFEDD5) else if (currentCustomer.totalDue < -0.01) Color(0xFFDCFCE7) else Color(0xFFF1F5F9),
+                                color = if (isDark) {
+                                    if (currentCustomer.totalDue > 0.01) DueOrange.copy(alpha = 0.2f)
+                                    else if (currentCustomer.totalDue < -0.01) ProfitGreen.copy(alpha = 0.2f)
+                                    else TongDarkCard
+                                } else {
+                                    if (currentCustomer.totalDue > 0.01) Color(0xFFFFEDD5)
+                                    else if (currentCustomer.totalDue < -0.01) Color(0xFFDCFCE7)
+                                    else Color(0xFFF1F5F9)
+                                },
                                 modifier = Modifier.size(42.dp)
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
@@ -306,7 +315,7 @@ fun CustomerLedgerScreen(
                                         text = currentCustomer.name.take(1).uppercase(),
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
-                                        color = if (currentCustomer.totalDue > 0.01) DueOrange else if (currentCustomer.totalDue < -0.01) Color(0xFF16A34A) else ProfitGreen
+                                        color = if (currentCustomer.totalDue > 0.01) DueOrange else if (currentCustomer.totalDue < -0.01) ProfitGreen else TongCrimsonPrimary
                                     )
                                 }
                             }
@@ -329,12 +338,12 @@ fun CustomerLedgerScreen(
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Surface(
                                         shape = RoundedCornerShape(4.dp),
-                                        color = Color(0xFFFEF3C7)
+                                        color = if (isDark) TongGold.copy(alpha = 0.2f) else Color(0xFFFEF3C7)
                                     ) {
                                         Text(
                                             text = if (language == "bn") "🤝 কর্জ গ্রহীতা" else "🤝 Borrower",
                                             style = MaterialTheme.typography.labelSmall,
-                                            color = Color(0xFFB45309),
+                                            color = if (isDark) TongGoldLight else Color(0xFFB45309),
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 10.sp,
                                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
@@ -355,7 +364,15 @@ fun CustomerLedgerScreen(
                                 }
                                 Surface(
                                     shape = RoundedCornerShape(4.dp),
-                                    color = if (isCustDue) Color(0xFFFFEDD5) else if (isCustAdvance) Color(0xFFDCFCE7) else Color(0xFFF1F5F9)
+                                    color = if (isDark) {
+                                        if (isCustDue) DueOrange.copy(alpha = 0.2f)
+                                        else if (isCustAdvance) ProfitGreen.copy(alpha = 0.2f)
+                                        else TongDarkCard
+                                    } else {
+                                        if (isCustDue) Color(0xFFFFEDD5)
+                                        else if (isCustAdvance) Color(0xFFDCFCE7)
+                                        else Color(0xFFF1F5F9)
+                                    }
                                 ) {
                                     Text(
                                         text = if (isCustDue) "-$currency${currentCustomer.totalDue.toIntOrNull() ?: currentCustomer.totalDue} বাকি"
@@ -363,7 +380,7 @@ fun CustomerLedgerScreen(
                                         else if (language == "bn") "পরিশোধিত" else "Settled",
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
-                                        color = if (isCustDue) DueOrange else if (isCustAdvance) Color(0xFF16A34A) else Color(0xFF64748B),
+                                        color = if (isCustDue) DueOrange else if (isCustAdvance) ProfitGreen else MaterialTheme.colorScheme.onSurfaceVariant,
                                         fontSize = 10.sp,
                                         modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
                                     )
@@ -1091,11 +1108,20 @@ fun AddLedgerTransactionDialog(
                                     .border(1.5.dp, DueOrange, CircleShape)
                             )
                         } else {
+                            val isDarkDialog = LocalIsDarkTheme.current
                             val isDue = customer.totalDue > 0.01
                             val isAdvance = customer.totalDue < -0.01
                             Surface(
                                 shape = CircleShape,
-                                color = if (isDue) Color(0xFFFFEDD5) else if (isAdvance) Color(0xFFDCFCE7) else Color(0xFFF1F5F9),
+                                color = if (isDarkDialog) {
+                                    if (isDue) DueOrange.copy(alpha = 0.2f)
+                                    else if (isAdvance) ProfitGreen.copy(alpha = 0.2f)
+                                    else TongDarkCard
+                                } else {
+                                    if (isDue) Color(0xFFFFEDD5)
+                                    else if (isAdvance) Color(0xFFDCFCE7)
+                                    else Color(0xFFF1F5F9)
+                                },
                                 modifier = Modifier.size(46.dp)
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
@@ -1103,7 +1129,7 @@ fun AddLedgerTransactionDialog(
                                         text = customer.name.take(1).uppercase(),
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
-                                        color = if (isDue) DueOrange else if (isAdvance) Color(0xFF16A34A) else ProfitGreen
+                                        color = if (isDue) DueOrange else ProfitGreen
                                     )
                                 }
                             }
@@ -1125,7 +1151,7 @@ fun AddLedgerTransactionDialog(
                                 else "${if (language == "bn") "ব্যালেন্স ০ পরিশোধিত" else "Balance 0 Settled"}",
                                 style = MaterialTheme.typography.bodySmall,
                                 fontWeight = FontWeight.Bold,
-                                color = if (isDue) DueOrange else if (isAdvance) Color(0xFF16A34A) else ProfitGreen
+                                color = if (isDue) DueOrange else ProfitGreen
                             )
                         }
                     }
@@ -1134,6 +1160,7 @@ fun AddLedgerTransactionDialog(
                 Spacer(modifier = Modifier.height(14.dp))
 
                 // Type Toggle: প্রদত্ত (Given) vs জমা (Deposit)
+                val isDarkChip = LocalIsDarkTheme.current
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -1148,7 +1175,7 @@ fun AddLedgerTransactionDialog(
                             )
                         },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Color(0xFFFEE2E2),
+                            selectedContainerColor = if (isDarkChip) LossRed.copy(alpha = 0.22f) else Color(0xFFFEE2E2),
                             selectedLabelColor = LossRed
                         ),
                         modifier = Modifier.weight(1f)
@@ -1164,7 +1191,7 @@ fun AddLedgerTransactionDialog(
                             )
                         },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Color(0xFFDCFCE7),
+                            selectedContainerColor = if (isDarkChip) ProfitGreen.copy(alpha = 0.22f) else Color(0xFFDCFCE7),
                             selectedLabelColor = ProfitGreen
                         ),
                         modifier = Modifier.weight(1f)
@@ -1437,8 +1464,8 @@ fun QuickProductSelectionDialog(
                         val qty = selectedItems[prod.id] ?: 0.0
                         Surface(
                             shape = RoundedCornerShape(10.dp),
-                            color = if (qty > 0) EmeraldPrimary.copy(alpha = 0.1f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-                            border = BorderStroke(1.dp, if (qty > 0) EmeraldPrimary else Color.Transparent),
+                            color = if (qty > 0) TongCrimsonPrimary.copy(alpha = 0.12f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+                            border = BorderStroke(1.dp, if (qty > 0) TongCrimsonPrimary else Color.Transparent),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
@@ -1479,9 +1506,9 @@ fun QuickProductSelectionDialog(
                                         onClick = { selectedItems[prod.id] = (selectedItems[prod.id] ?: 0.0) + 1.0 },
                                         modifier = Modifier
                                             .size(30.dp)
-                                            .background(EmeraldPrimary.copy(alpha = 0.15f), CircleShape)
+                                            .background(TongCrimsonPrimary.copy(alpha = 0.15f), CircleShape)
                                     ) {
-                                        Icon(Icons.Default.Add, contentDescription = "Increase", tint = EmeraldPrimary)
+                                        Icon(Icons.Default.Add, contentDescription = "Increase", tint = TongCrimsonPrimary)
                                     }
                                 }
                             }
@@ -1508,7 +1535,7 @@ fun QuickProductSelectionDialog(
                             onItemsSelected(result)
                         },
                         enabled = selectedItems.isNotEmpty(),
-                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
+                        colors = ButtonDefaults.buttonColors(containerColor = TongCrimsonPrimary)
                     ) {
                         Text(if (language == "bn") "যুক্ত করুন (${selectedItems.size})" else "Done (${selectedItems.size})")
                     }

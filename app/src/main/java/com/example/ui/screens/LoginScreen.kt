@@ -67,14 +67,7 @@ enum class LoginInputMode {
     REGISTER
 }
 
-// Custom crimson palette aligned with Tong Khata design
-val TongCrimsonDark = Color(0xFF450A0A)
-val TongCrimsonDeep = Color(0xFF7F1D1D)
-val TongCrimsonPrimary = Color(0xFF991B1B)
-val TongCrimsonBright = Color(0xFFDC2626)
-val TongCrimsonLight = Color(0xFFEF4444)
-val TongGold = Color(0xFFF59E0B)
-val TongGoldLight = Color(0xFFFDE68A)
+// Palette centralized in com.example.ui.theme.Color.kt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -84,7 +77,7 @@ fun LoginScreen(
 ) {
     val shopInfo by viewModel.shopInfo.collectAsState()
     val language by viewModel.language.collectAsState()
-    val isDark = isSystemInDarkTheme()
+    val isDark = LocalIsDarkTheme.current
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
 

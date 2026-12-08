@@ -30,8 +30,10 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
 import com.example.data.model.Product
-import com.example.ui.theme.EmeraldPrimary
 import com.example.ui.theme.LossRed
+import com.example.ui.theme.ProfitGreen
+import com.example.ui.theme.TongCrimsonPrimary
+import com.example.ui.theme.TongGoldLight
 
 @Composable
 fun ProductImageViewerDialog(
@@ -274,7 +276,7 @@ fun ProductImageViewerDialog(
                                         text = "${if (language == "bn") "বিক্রয় মূল্য:" else "Sell Price:"} $currency${product.sellPrice.toInt()}",
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
-                                        color = EmeraldPrimary
+                                        color = TongGoldLight
                                     )
                                     if (product.buyPrice > 0) {
                                         Text(
@@ -287,13 +289,13 @@ fun ProductImageViewerDialog(
 
                                 Surface(
                                     shape = RoundedCornerShape(8.dp),
-                                    color = if (product.stockQuantity <= 0) LossRed.copy(alpha = 0.25f) else EmeraldPrimary.copy(alpha = 0.25f)
+                                    color = if (product.stockQuantity <= 0) LossRed.copy(alpha = 0.25f) else ProfitGreen.copy(alpha = 0.25f)
                                 ) {
                                     Text(
                                         text = if (language == "bn") "স্টক: ${product.stockQuantity.toInt()} ${product.unit}" else "Stock: ${product.stockQuantity.toInt()} ${product.unit}",
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.Bold,
-                                        color = if (product.stockQuantity <= 0) LossRed else EmeraldPrimary,
+                                        color = if (product.stockQuantity <= 0) LossRed else ProfitGreen,
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                                     )
                                 }
@@ -330,7 +332,7 @@ fun ProductImageViewerDialog(
                                         onDismiss()
                                     },
                                     modifier = Modifier.weight(1f),
-                                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary),
+                                    colors = ButtonDefaults.buttonColors(containerColor = TongCrimsonPrimary),
                                     shape = RoundedCornerShape(10.dp)
                                 ) {
                                     Icon(Icons.Default.ShoppingCart, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -341,7 +343,7 @@ fun ProductImageViewerDialog(
                                 Button(
                                     onClick = onDismiss,
                                     modifier = Modifier.weight(1f),
-                                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary),
+                                    colors = ButtonDefaults.buttonColors(containerColor = TongCrimsonPrimary),
                                     shape = RoundedCornerShape(10.dp)
                                 ) {
                                     Text(if (language == "bn") "ঠিক আছে" else "Close")

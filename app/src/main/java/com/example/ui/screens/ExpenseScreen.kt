@@ -3,7 +3,9 @@ package com.example.ui.screens
 import android.content.Intent
 import android.widget.Toast
 import androidx.compose.animation.*
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -47,6 +49,7 @@ fun ExpenseScreen(
     val expenseCategories by viewModel.expenseCategories.collectAsState()
     val shopInfo by viewModel.shopInfo.collectAsState()
     val language by viewModel.language.collectAsState()
+    val isDark = LocalIsDarkTheme.current
     val currency = shopInfo.currency
 
     var showAddDialog by remember { mutableStateOf(initiallyShowAddDialog) }
@@ -80,14 +83,16 @@ fun ExpenseScreen(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = { showAddDialog = true },
-                containerColor = LossRed,
-                contentColor = Color.White
+                containerColor = TongCrimsonPrimary,
+                contentColor = Color.White,
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.border(1.2.dp, TongGold.copy(alpha = 0.7f), RoundedCornerShape(16.dp))
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = "Add Expense")
+                    Icon(Icons.Default.Add, contentDescription = "Add Expense", tint = TongGoldLight)
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(if (language == "bn") "খরচ যোগ করুন" else "Add Expense", fontWeight = FontWeight.Bold)
                 }
@@ -110,20 +115,23 @@ fun ExpenseScreen(
                 Card(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFEF2F2)),
-                    border = CardDefaults.outlinedCardBorder()
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (isDark) TongCrimsonDark.copy(alpha = 0.55f) else Color(0xFFFEF2F2)
+                    ),
+                    border = BorderStroke(1.dp, TongCrimsonLight.copy(alpha = 0.45f))
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Text(
                             text = if (language == "bn") "আজকের খরচ" else "Today's Expense",
                             style = MaterialTheme.typography.bodySmall,
-                            color = Color(0xFF991B1B)
+                            color = if (isDark) TongGoldLight else TongCrimsonPrimary,
+                            fontWeight = FontWeight.SemiBold
                         )
                         Text(
                             text = "$currency${todayExpensesTotal.toIntOrNull() ?: todayExpensesTotal}",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.ExtraBold,
-                            color = LossRed
+                            color = if (isDark) Color(0xFFFCA5A5) else LossRed
                         )
                     }
                 }
@@ -131,8 +139,8 @@ fun ExpenseScreen(
                 Card(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    border = CardDefaults.outlinedCardBorder()
+                    colors = CardDefaults.cardColors(containerColor = if (isDark) TongDarkCard else Color.White),
+                    border = BorderStroke(1.dp, TongGold.copy(alpha = 0.4f))
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Text(
@@ -143,8 +151,8 @@ fun ExpenseScreen(
                         Text(
                             text = "$currency${totalAllExpenses.toIntOrNull() ?: totalAllExpenses}",
                             style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
+                            fontWeight = FontWeight.ExtraBold,
+                            color = if (isDark) TongGoldLight else TongGoldDeep
                         )
                     }
                 }
@@ -194,12 +202,12 @@ fun ExpenseScreen(
                     },
                     modifier = Modifier
                         .size(36.dp)
-                        .background(Color(0xFFFEF2F2), RoundedCornerShape(8.dp))
+                        .background(TongCrimsonPrimary.copy(alpha = if (isDark) 0.25f else 0.12f), RoundedCornerShape(10.dp))
                 ) {
-                    Icon(Icons.Default.PictureAsPdf, contentDescription = "PDF", tint = LossRed, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Default.PictureAsPdf, contentDescription = "PDF", tint = if (isDark) TongCrimsonSoftRose else TongCrimsonPrimary, modifier = Modifier.size(18.dp))
                 }
 
-                Spacer(modifier = Modifier.width(4.dp))
+                Spacer(modifier = Modifier.width(6.dp))
 
                 // Share Text Button
                 IconButton(
@@ -230,9 +238,9 @@ fun ExpenseScreen(
                     },
                     modifier = Modifier
                         .size(36.dp)
-                        .background(Color(0xFFF1F5F9), RoundedCornerShape(8.dp))
+                        .background(TongGold.copy(alpha = if (isDark) 0.2f else 0.14f), RoundedCornerShape(10.dp))
                 ) {
-                    Icon(Icons.Default.Share, contentDescription = "Share", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Default.Share, contentDescription = "Share", tint = if (isDark) TongGoldLight else TongGoldDeep, modifier = Modifier.size(18.dp))
                 }
             }
 
@@ -444,14 +452,14 @@ fun AddExpenseDialog(
                             if (showAddCategoryField) Icons.Default.Close else Icons.Default.Add,
                             contentDescription = null,
                             modifier = Modifier.size(16.dp),
-                            tint = EmeraldPrimary
+                            tint = MaterialTheme.colorScheme.primary
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             text = if (showAddCategoryField) (if (language == "bn") "বন্ধ করুন" else "Cancel")
                                    else (if (language == "bn") "+ নতুন ক্যাটাগরি" else "+ New Category"),
                             style = MaterialTheme.typography.labelSmall,
-                            color = EmeraldPrimary,
+                            color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -485,7 +493,7 @@ fun AddExpenseDialog(
                             },
                             enabled = newCategoryInput.isNotBlank(),
                             shape = RoundedCornerShape(8.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
+                            colors = ButtonDefaults.buttonColors(containerColor = TongCrimsonPrimary)
                         ) {
                             Text(if (language == "bn") "যোগ" else "Add")
                         }

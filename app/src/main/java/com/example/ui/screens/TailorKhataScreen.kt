@@ -7,6 +7,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -22,6 +23,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -90,9 +92,11 @@ fun TailorKhataScreen(
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { showAddDialog = true },
-                containerColor = EmeraldPrimary,
+                containerColor = TongCrimsonPrimary,
                 contentColor = Color.White,
-                icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.border(1.2.dp, TongGold.copy(alpha = 0.7f), RoundedCornerShape(16.dp)),
+                icon = { Icon(Icons.Default.Add, contentDescription = null, tint = TongGoldLight) },
                 text = { Text("নতুন জামার মাপ ও অর্ডার", fontWeight = FontWeight.Bold) }
             )
         }
@@ -155,8 +159,8 @@ fun TailorKhataScreen(
                             label = { Text(label, fontSize = 12.sp) },
                             shape = RoundedCornerShape(8.dp),
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = EmeraldPrimary.copy(alpha = 0.15f),
-                                selectedLabelColor = EmeraldPrimary
+                                selectedContainerColor = TongCrimsonPrimary,
+                                selectedLabelColor = Color.White
                             )
                         )
                     }
@@ -177,14 +181,14 @@ fun TailorKhataScreen(
                     ) {
                         Surface(
                             shape = CircleShape,
-                            color = EmeraldPrimary.copy(alpha = 0.1f),
+                            color = TongCrimsonPrimary.copy(alpha = 0.14f),
                             modifier = Modifier.size(72.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     Icons.Default.ContentCut,
                                     contentDescription = null,
-                                    tint = EmeraldPrimary,
+                                    tint = TongGold,
                                     modifier = Modifier.size(36.dp)
                                 )
                             }
@@ -206,10 +210,11 @@ fun TailorKhataScreen(
                         Spacer(modifier = Modifier.height(16.dp))
                         Button(
                             onClick = { showAddDialog = true },
-                            colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary),
+                            colors = ButtonDefaults.buttonColors(containerColor = TongCrimsonPrimary),
+                            border = BorderStroke(1.dp, TongGold.copy(alpha = 0.55f)),
                             shape = RoundedCornerShape(10.dp)
                         ) {
-                            Icon(Icons.Default.Add, contentDescription = null)
+                            Icon(Icons.Default.Add, contentDescription = null, tint = TongGoldLight)
                             Spacer(modifier = Modifier.width(6.dp))
                             Text("প্রথম অর্ডার ও মাপ লিখুন")
                         }
@@ -338,10 +343,16 @@ private fun TailorStatsBanner(
         modifier = Modifier
             .fillMaxWidth()
             .padding(16.dp),
-        colors = CardDefaults.cardColors(containerColor = EmeraldPrimary.copy(alpha = 0.08f)),
-        shape = RoundedCornerShape(16.dp)
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        border = BorderStroke(1.dp, TongGold.copy(alpha = 0.5f)),
+        shape = RoundedCornerShape(18.dp)
     ) {
-        Column(modifier = Modifier.padding(14.dp)) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Brush.verticalGradient(listOf(TongCrimsonDark, TongCrimsonDeep, TongCrimsonPrimary)))
+                .padding(16.dp)
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -351,7 +362,7 @@ private fun TailorStatsBanner(
                     Icon(
                         Icons.Default.Checkroom,
                         contentDescription = null,
-                        tint = EmeraldPrimary,
+                        tint = TongGoldLight,
                         modifier = Modifier.size(20.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
@@ -359,25 +370,26 @@ private fun TailorStatsBanner(
                         text = "দর্জি ও জামার মাপ খাতা",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = EmeraldPrimary
+                        color = Color.White
                     )
                 }
 
                 Surface(
-                    shape = RoundedCornerShape(6.dp),
-                    color = EmeraldPrimary.copy(alpha = 0.15f)
+                    shape = RoundedCornerShape(8.dp),
+                    color = Color.Black.copy(alpha = 0.25f),
+                    border = BorderStroke(1.dp, TongGold.copy(alpha = 0.4f))
                 ) {
                     Text(
                         text = "মোট $totalOrders টি অর্ডার",
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
-                        color = EmeraldPrimary
+                        color = TongGoldLight
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -389,9 +401,9 @@ private fun TailorStatsBanner(
                         text = "$inProgress",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
-                        color = AmberTertiary
+                        color = TongGoldLight
                     )
-                    Text("চলমান কাজ", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("চলমান কাজ", style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.85f))
                 }
 
                 // Ready
@@ -400,9 +412,9 @@ private fun TailorStatsBanner(
                         text = "$ready",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
-                        color = EmeraldPrimary
+                        color = Color(0xFF86EFAC)
                     )
-                    Text("রেডি / তৈরি", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("রেডি / তৈরি", style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.85f))
                 }
 
                 // Total Due
@@ -411,9 +423,9 @@ private fun TailorStatsBanner(
                         text = "$currency${totalDue.toInt()}",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
-                        color = if (totalDue > 0) LossRed else EmeraldPrimary
+                        color = if (totalDue > 0) Color(0xFFFCA5A5) else Color(0xFF86EFAC)
                     )
-                    Text("মোট বাকি বিল", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("মোট বাকি বিল", style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.85f))
                 }
             }
         }
@@ -470,14 +482,14 @@ private fun TailorOrderCard(
                 ) {
                     Surface(
                         shape = CircleShape,
-                        color = EmeraldPrimary.copy(alpha = 0.15f),
+                        color = TongCrimsonPrimary.copy(alpha = 0.16f),
                         modifier = Modifier.size(36.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Text(
                                 text = order.customerName.take(1),
                                 fontWeight = FontWeight.Bold,
-                                color = EmeraldPrimary,
+                                color = TongGold,
                                 fontSize = 16.sp
                             )
                         }
@@ -497,7 +509,7 @@ private fun TailorOrderCard(
                             Text(
                                 text = order.orderNumber.ifBlank { "T-${order.id}" },
                                 style = MaterialTheme.typography.labelSmall,
-                                color = EmeraldPrimary,
+                                color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.SemiBold
                             )
                             if (order.customerPhone.isNotBlank()) {
@@ -516,10 +528,10 @@ private fun TailorOrderCard(
                     Surface(
                         shape = RoundedCornerShape(8.dp),
                         color = when (order.status.uppercase()) {
-                            "READY" -> EmeraldPrimary.copy(alpha = 0.15f)
+                            "READY" -> ProfitGreen.copy(alpha = 0.16f)
                             "DELIVERED" -> Color.Gray.copy(alpha = 0.15f)
-                            "CUTTING" -> AmberTertiary.copy(alpha = 0.15f)
-                            "STITCHING" -> TealDarkHeader.copy(alpha = 0.15f)
+                            "CUTTING" -> TongGold.copy(alpha = 0.18f)
+                            "STITCHING" -> TongCrimsonPrimary.copy(alpha = 0.18f)
                             else -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
                         },
                         modifier = Modifier.clickable { showStatusMenu = true }
@@ -533,11 +545,11 @@ private fun TailorOrderCard(
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = when (order.status.uppercase()) {
-                                    "READY" -> EmeraldPrimary
+                                    "READY" -> ProfitGreen
                                     "DELIVERED" -> Color.Gray
-                                    "CUTTING" -> AmberTertiary
-                                    "STITCHING" -> TealDarkHeader
-                                    else -> EmeraldPrimary
+                                    "CUTTING" -> TongGoldDeep
+                                    "STITCHING" -> TongCrimsonPrimary
+                                    else -> MaterialTheme.colorScheme.primary
                                 }
                             )
                             Icon(Icons.Default.ArrowDropDown, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -658,14 +670,14 @@ private fun TailorOrderCard(
                     } else {
                         Surface(
                             shape = RoundedCornerShape(6.dp),
-                            color = EmeraldPrimary.copy(alpha = 0.12f)
+                            color = ProfitGreen.copy(alpha = 0.14f)
                         ) {
                             Text(
                                 text = "পরিশোধ",
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = EmeraldPrimary
+                                color = ProfitGreen
                             )
                         }
                     }
@@ -687,8 +699,8 @@ private fun TailorOrderCard(
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                         shape = RoundedCornerShape(8.dp),
                         colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = EmeraldPrimary.copy(alpha = 0.12f),
-                            contentColor = EmeraldPrimary
+                            containerColor = TongCrimsonPrimary.copy(alpha = 0.14f),
+                            contentColor = MaterialTheme.colorScheme.primary
                         )
                     ) {
                         Icon(Icons.Default.Straighten, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -698,7 +710,7 @@ private fun TailorOrderCard(
 
                     // Edit
                     IconButton(onClick = onEdit, modifier = Modifier.size(32.dp)) {
-                        Icon(Icons.Default.Edit, contentDescription = "Edit", tint = EmeraldPrimary, modifier = Modifier.size(18.dp))
+                        Icon(Icons.Default.Edit, contentDescription = "Edit", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                     }
 
                     // Collect Due (if due > 0)
@@ -729,7 +741,7 @@ private fun TailorOrderCard(
                             },
                             modifier = Modifier.size(32.dp)
                         ) {
-                            Icon(Icons.Default.Phone, contentDescription = "Call", tint = EmeraldPrimary, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Default.Phone, contentDescription = "Call", tint = TongGold, modifier = Modifier.size(18.dp))
                         }
                     }
 
@@ -781,7 +793,7 @@ private fun DuePaymentDialog(
                         onConfirm(amt)
                     }
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
+                colors = ButtonDefaults.buttonColors(containerColor = TongCrimsonPrimary)
             ) {
                 Text("জমা নিন")
             }

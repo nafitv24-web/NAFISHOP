@@ -26,6 +26,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -52,6 +53,7 @@ fun DueKhataScreen(
     viewModel: ShopViewModel
 ) {
     val context = LocalContext.current
+    val isDark = LocalIsDarkTheme.current
     val customers by viewModel.customers.collectAsState()
     val dueLogs by viewModel.dueLogs.collectAsState()
     val allTransactions by viewModel.allTransactions.collectAsState()
@@ -133,14 +135,16 @@ fun DueKhataScreen(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = { showAddCustomerDialog = true },
-                containerColor = DueOrange,
-                contentColor = Color.White
+                containerColor = TongCrimsonPrimary,
+                contentColor = Color.White,
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.border(1.2.dp, TongGold.copy(alpha = 0.7f), RoundedCornerShape(16.dp))
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.PersonAdd, contentDescription = "Add Customer")
+                    Icon(Icons.Default.PersonAdd, contentDescription = "Add Customer", tint = TongGoldLight)
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(if (language == "bn") "নতুন কাস্টমার" else "Add Customer", fontWeight = FontWeight.Bold)
                 }
@@ -153,135 +157,149 @@ fun DueKhataScreen(
                 .padding(padding)
                 .background(MaterialTheme.colorScheme.background)
         ) {
-            // Total Due Overview Card
+            // Total Due Overview Hero Card (Crimson-Gold Twilight aesthetic matching LoginScreen)
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(16.dp),
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF7ED)),
-                border = CardDefaults.outlinedCardBorder()
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                border = BorderStroke(1.2.dp, TongGold.copy(alpha = 0.5f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
             ) {
-                Row(
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(18.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(TongCrimsonDark, TongCrimsonDeep, TongCrimsonPrimary)
+                            )
+                        )
                 ) {
-                    Column {
-                        Text(
-                            text = if (language == "bn") "দোকানের মোট পাওনা বাকি" else "Total Outstanding Due",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Color(0xFF9A3412),
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Text(
-                            text = "$currency${totalDueSum.toIntOrNull() ?: totalDueSum}",
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = DueOrange
-                        )
-                        if (totalAdvanceSum > 0.01) {
-                            Spacer(modifier = Modifier.height(4.dp))
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(18.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column {
                             Text(
-                                text = if (language == "bn") "অগ্রিম জমা (কাস্টমার পাবে): $currency${totalAdvanceSum.toIntOrNull() ?: totalAdvanceSum}" else "Customer Advance: $currency${totalAdvanceSum.toIntOrNull() ?: totalAdvanceSum}",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = Color(0xFF16A34A),
+                                text = if (language == "bn") "দোকানের মোট পাওনা বাকি" else "Total Outstanding Due",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = TongGoldLight,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = "$currency${totalDueSum.toIntOrNull() ?: totalDueSum}",
+                                style = MaterialTheme.typography.headlineMedium,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = Color.White
+                            )
+                            if (totalAdvanceSum > 0.01) {
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = if (language == "bn") "অগ্রিম জমা (কাস্টমার পাবে): $currency${totalAdvanceSum.toIntOrNull() ?: totalAdvanceSum}" else "Customer Advance: $currency${totalAdvanceSum.toIntOrNull() ?: totalAdvanceSum}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Color(0xFF86EFAC),
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = Color.Black.copy(alpha = 0.28f),
+                            border = BorderStroke(1.dp, TongGold.copy(alpha = 0.45f))
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    text = "$debtorsCount",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = TongGoldLight
+                                )
+                                Text(
+                                    text = if (language == "bn") "জন বাকিদার" else "Debtors",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Color.White.copy(alpha = 0.9f)
+                                )
+                            }
+                        }
+                    }
+
+                    // Actions Row: PDF Download & Transfer Money / Loan
+                    HorizontalDivider(color = TongGold.copy(alpha = 0.25f), thickness = 1.dp)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(Color.Black.copy(alpha = 0.18f))
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        FilledTonalButton(
+                            onClick = {
+                                customerForTransfer = null
+                                showTransferMoneyDialog = true
+                            },
+                            shape = RoundedCornerShape(10.dp),
+                            colors = ButtonDefaults.filledTonalButtonColors(
+                                containerColor = Color.White.copy(alpha = 0.15f),
+                                contentColor = Color.White
+                            ),
+                            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.28f)),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+                        ) {
+                            Icon(Icons.Default.SwapHoriz, contentDescription = null, modifier = Modifier.size(16.dp), tint = TongGoldLight)
+                            Spacer(modifier = Modifier.width(5.dp))
+                            Text(
+                                text = if (language == "bn") "টাকা হস্তান্তর / কর্জ" else "Transfer / Loan",
+                                style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold
                             )
                         }
-                    }
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = Color(0xFFFFEDD5)
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
+
+                        FilledTonalButton(
+                            onClick = {
+                                val pdfFile = PdfGenerator.generateAllDuesPdf(
+                                    context = context,
+                                    shopName = shopInfo.shopName,
+                                    customers = customers,
+                                    totalDue = totalDueSum,
+                                    currency = currency
+                                )
+                                if (pdfFile != null) {
+                                    PdfGenerator.openOrSharePdf(
+                                        context = context,
+                                        file = pdfFile,
+                                        chooserTitle = if (language == "bn") "বাকি খাতা PDF ডাউনলোড / শেয়ার করুন" else "Download / Share Dues PDF"
+                                    )
+                                } else {
+                                    Toast.makeText(
+                                        context,
+                                        if (language == "bn") "PDF তৈরি করতে সমস্যা হয়েছে" else "Failed to generate PDF",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            },
+                            shape = RoundedCornerShape(10.dp),
+                            colors = ButtonDefaults.filledTonalButtonColors(
+                                containerColor = TongGold,
+                                contentColor = Color(0xFF2B0909)
+                            ),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
                         ) {
+                            Icon(Icons.Default.PictureAsPdf, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                text = "$debtorsCount",
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = DueOrange
-                            )
-                            Text(
-                                text = if (language == "bn") "জন বাকিদার" else "Debtors",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = Color(0xFF9A3412)
+                                text = if (language == "bn") "বাকি PDF" else "Dues PDF",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.ExtraBold
                             )
                         }
-                    }
-                }
-
-                // Actions Row: PDF Download & Transfer Money / Loan
-                HorizontalDivider(color = Color(0xFFFED7AA), thickness = 1.dp)
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    FilledTonalButton(
-                        onClick = {
-                            customerForTransfer = null
-                            showTransferMoneyDialog = true
-                        },
-                        shape = RoundedCornerShape(8.dp),
-                        colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = Color(0xFF2563EB),
-                            contentColor = Color.White
-                        ),
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
-                    ) {
-                        Icon(Icons.Default.SwapHoriz, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = if (language == "bn") "টাকা হস্তান্তর / কর্জ" else "Transfer / Loan",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-
-                    FilledTonalButton(
-                        onClick = {
-                            val pdfFile = PdfGenerator.generateAllDuesPdf(
-                                context = context,
-                                shopName = shopInfo.shopName,
-                                customers = customers,
-                                totalDue = totalDueSum,
-                                currency = currency
-                            )
-                            if (pdfFile != null) {
-                                PdfGenerator.openOrSharePdf(
-                                    context = context,
-                                    file = pdfFile,
-                                    chooserTitle = if (language == "bn") "বাকি খাতা PDF ডাউনলোড / শেয়ার করুন" else "Download / Share Dues PDF"
-                                )
-                            } else {
-                                Toast.makeText(
-                                    context,
-                                    if (language == "bn") "PDF তৈরি করতে সমস্যা হয়েছে" else "Failed to generate PDF",
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                            }
-                        },
-                        shape = RoundedCornerShape(8.dp),
-                        colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = DueOrange,
-                            contentColor = Color.White
-                        ),
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
-                    ) {
-                        Icon(Icons.Default.PictureAsPdf, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = if (language == "bn") "বাকি PDF" else "Dues PDF",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold
-                        )
                     }
                 }
             }
@@ -292,7 +310,13 @@ fun DueKhataScreen(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
                     placeholder = { Text(if (language == "bn") "কাস্টমারের নাম, ফোন বা ঠিকানা খুঁজুন..." else "Search customer name, phone...") },
-                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                    leadingIcon = {
+                        Icon(
+                            Icons.Default.Search,
+                            contentDescription = null,
+                            tint = if (isDark) TongGoldLight else TongCrimsonPrimary
+                        )
+                    },
                     trailingIcon = {
                         if (searchQuery.isNotEmpty()) {
                             IconButton(onClick = { searchQuery = "" }) {
@@ -301,7 +325,11 @@ fun DueKhataScreen(
                         }
                     },
                     singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = if (isDark) TongGold else TongCrimsonPrimary,
+                        unfocusedBorderColor = if (isDark) TongDarkBorder else CardBorder
+                    ),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp)
@@ -321,20 +349,27 @@ fun DueKhataScreen(
                 FilterChip(
                     selected = selectedFilterType == "ALL",
                     onClick = { selectedFilterType = "ALL" },
-                    label = { Text("${if (language == "bn") "সব" else "All"} (${customers.size})", style = MaterialTheme.typography.labelSmall) }
+                    label = { Text("${if (language == "bn") "সব" else "All"} (${customers.size})", style = MaterialTheme.typography.labelSmall) },
+                    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = TongCrimsonPrimary, selectedLabelColor = Color.White)
                 )
                 FilterChip(
                     selected = selectedFilterType == "DUE",
                     onClick = { selectedFilterType = "DUE" },
                     label = { Text("${if (language == "bn") "বাকি" else "Due"} ($debtorsCount)", style = MaterialTheme.typography.labelSmall) },
-                    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color(0xFFFFEDD5), selectedLabelColor = DueOrange)
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = TongGold.copy(alpha = if (isDark) 0.25f else 0.2f),
+                        selectedLabelColor = if (isDark) TongGoldLight else TongGoldDeep
+                    )
                 )
                 if (loanBorrowersCount > 0) {
                     FilterChip(
                         selected = selectedFilterType == "LOAN",
                         onClick = { selectedFilterType = "LOAN" },
                         label = { Text("🤝 ${if (language == "bn") "কর্জ গ্রহীতা" else "Loan/Borrowers"} ($loanBorrowersCount)", style = MaterialTheme.typography.labelSmall) },
-                        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color(0xFFFEF3C7), selectedLabelColor = Color(0xFFB45309))
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = TongCrimsonPrimary.copy(alpha = 0.22f),
+                            selectedLabelColor = if (isDark) TongCrimsonSoftRose else TongCrimsonPrimary
+                        )
                     )
                 }
                 if (advanceDebtorsCount > 0) {
@@ -342,13 +377,17 @@ fun DueKhataScreen(
                         selected = selectedFilterType == "ADVANCE",
                         onClick = { selectedFilterType = "ADVANCE" },
                         label = { Text("${if (language == "bn") "কাস্টমার পাবে" else "Advance"} ($advanceDebtorsCount)", style = MaterialTheme.typography.labelSmall) },
-                        colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Color(0xFFDCFCE7), selectedLabelColor = Color(0xFF16A34A))
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = ProfitGreen.copy(alpha = if (isDark) 0.22f else 0.16f),
+                            selectedLabelColor = if (isDark) Color(0xFF86EFAC) else Color(0xFF16A34A)
+                        )
                     )
                 }
                 FilterChip(
                     selected = selectedFilterType == "PAID",
                     onClick = { selectedFilterType = "PAID" },
-                    label = { Text(if (language == "bn") "পরিশোধিত" else "Settled", style = MaterialTheme.typography.labelSmall) }
+                    label = { Text(if (language == "bn") "পরিশোধিত" else "Settled", style = MaterialTheme.typography.labelSmall) },
+                    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = TongCrimsonPrimary, selectedLabelColor = Color.White)
                 )
             }
 
@@ -577,15 +616,23 @@ fun CustomerKhataCard(
     onDelete: () -> Unit
 ) {
     val context = LocalContext.current
+    val isDark = LocalIsDarkTheme.current
     var expandedMenu by remember { mutableStateOf(false) }
 
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onViewHistory),
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = CardDefaults.outlinedCardBorder()
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = if (isDark) TongDarkCard else Color.White),
+        border = BorderStroke(
+            1.dp,
+            when {
+                customer.totalDue > 0.01 -> TongGold.copy(alpha = 0.4f)
+                isDark -> TongDarkBorder
+                else -> CardBorder
+            }
+        )
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
             Row(
@@ -606,14 +653,18 @@ fun CustomerKhataCard(
                             modifier = Modifier
                                 .size(48.dp)
                                 .clip(CircleShape)
-                                .border(1.5.dp, DueOrange.copy(alpha = 0.5f), CircleShape)
+                                .border(1.5.dp, TongGold.copy(alpha = 0.7f), CircleShape)
                         )
                     } else {
                         val isDue = customer.totalDue > 0.01
                         val isAdvance = customer.totalDue < -0.01
                         Surface(
                             shape = CircleShape,
-                            color = if (isDue) Color(0xFFFFEDD5) else if (isAdvance) Color(0xFFDCFCE7) else Color(0xFFF1F5F9),
+                            color = when {
+                                isDue -> TongGold.copy(alpha = if (isDark) 0.2f else 0.16f)
+                                isAdvance -> ProfitGreen.copy(alpha = if (isDark) 0.2f else 0.14f)
+                                else -> TongCrimsonPrimary.copy(alpha = if (isDark) 0.2f else 0.12f)
+                            },
                             modifier = Modifier.size(48.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
@@ -621,7 +672,11 @@ fun CustomerKhataCard(
                                     text = customer.name.take(1).uppercase(),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = if (isDue) DueOrange else if (isAdvance) Color(0xFF16A34A) else ProfitGreen
+                                    color = when {
+                                        isDue -> if (isDark) TongGoldLight else TongGoldDeep
+                                        isAdvance -> if (isDark) Color(0xFF86EFAC) else ProfitGreen
+                                        else -> if (isDark) TongCrimsonSoftRose else TongCrimsonPrimary
+                                    }
                                 )
                             }
                         }
@@ -722,13 +777,17 @@ fun CustomerKhataCard(
                 Button(
                     onClick = onCollectPayment,
                     modifier = Modifier.weight(1f),
-                    colors = ButtonDefaults.buttonColors(containerColor = ProfitGreen),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = TongCrimsonPrimary,
+                        contentColor = Color.White
+                    ),
+                    border = BorderStroke(1.dp, TongGold.copy(alpha = 0.45f)),
                     contentPadding = PaddingValues(vertical = 6.dp),
-                    shape = RoundedCornerShape(8.dp)
+                    shape = RoundedCornerShape(10.dp)
                 ) {
-                    Icon(Icons.Default.Payments, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Default.Payments, contentDescription = null, modifier = Modifier.size(16.dp), tint = TongGoldLight)
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text(if (language == "bn") "জমা নিন" else "Collect", style = MaterialTheme.typography.labelSmall)
+                    Text(if (language == "bn") "জমা নিন" else "Collect", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                 }
 
                 // Add Due
@@ -736,7 +795,8 @@ fun CustomerKhataCard(
                     onClick = onAddDue,
                     modifier = Modifier.weight(1f),
                     contentPadding = PaddingValues(vertical = 6.dp),
-                    shape = RoundedCornerShape(8.dp)
+                    shape = RoundedCornerShape(10.dp),
+                    border = BorderStroke(1.dp, if (isDark) TongDarkBorder else CardBorder)
                 ) {
                     Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
@@ -757,9 +817,14 @@ fun CustomerKhataCard(
                         },
                         modifier = Modifier
                             .size(36.dp)
-                            .background(Color(0xFFDCFCE7), RoundedCornerShape(8.dp))
+                            .background(TongGold.copy(alpha = if (isDark) 0.2f else 0.16f), RoundedCornerShape(10.dp))
                     ) {
-                        Icon(Icons.Default.Send, contentDescription = "Send Message", tint = ProfitGreen, modifier = Modifier.size(18.dp))
+                        Icon(
+                            Icons.Default.Send,
+                            contentDescription = "Send Message",
+                            tint = if (isDark) TongGoldLight else TongGoldDeep,
+                            modifier = Modifier.size(18.dp)
+                        )
                     }
                 }
 
@@ -768,9 +833,14 @@ fun CustomerKhataCard(
                     onClick = onViewHistory,
                     modifier = Modifier
                         .size(36.dp)
-                        .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp))
+                        .background(if (isDark) TongDarkBg else TongLightSoft, RoundedCornerShape(10.dp))
                 ) {
-                    Icon(Icons.Default.ReceiptLong, contentDescription = "History", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                    Icon(
+                        Icons.Default.ReceiptLong,
+                        contentDescription = "History",
+                        tint = if (isDark) TongGoldLight else TongCrimsonPrimary,
+                        modifier = Modifier.size(18.dp)
+                    )
                 }
             }
         }

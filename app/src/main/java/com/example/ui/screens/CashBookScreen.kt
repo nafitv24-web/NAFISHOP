@@ -707,13 +707,14 @@ fun CashBookScreen(
                 addedCashItems.sumOf { Math.abs(it.amount) }
             }
 
+            val isDark = LocalIsDarkTheme.current
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 14.dp, vertical = 6.dp),
                 shape = RoundedCornerShape(12.dp),
-                color = Color(0xFFECFDF5),
-                border = BorderStroke(1.dp, Color(0xFFA7F3D0)),
+                color = if (isDark) ProfitGreen.copy(alpha = 0.14f) else Color(0xFFECFDF5),
+                border = BorderStroke(1.dp, ProfitGreen.copy(alpha = 0.35f)),
                 shadowElevation = 0.5.dp
             ) {
                 Row(
@@ -730,13 +731,16 @@ fun CashBookScreen(
                         Box(
                             modifier = Modifier
                                 .size(36.dp)
-                                .background(Color(0xFFD1FAE5), CircleShape),
+                                .background(
+                                    if (isDark) ProfitGreen.copy(alpha = 0.22f) else Color(0xFFD1FAE5),
+                                    CircleShape
+                                ),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 Icons.Default.AccountBalanceWallet,
                                 contentDescription = null,
-                                tint = Color(0xFF059669),
+                                tint = ProfitGreen,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -746,12 +750,12 @@ fun CashBookScreen(
                                 text = if (language == "bn") "মূল ক্যাশে টাকা এড খতিয়ান" else "Added Cash to Drawer",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF065F46)
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
                                 text = "মোট এড: ${CalculationHelper.formatCurrency(totalAddedCashAmount, currency)} (${addedCashItems.size} বার)",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color(0xFF047857),
+                                color = ProfitGreen,
                                 fontSize = 11.5.sp
                             )
                         }
@@ -786,16 +790,16 @@ fun CashBookScreen(
                             },
                             modifier = Modifier
                                 .size(32.dp)
-                                .background(Color.White, RoundedCornerShape(8.dp))
+                                .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(8.dp))
                         ) {
-                            Icon(Icons.Default.PictureAsPdf, contentDescription = "PDF", tint = Color(0xFF059669), modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.PictureAsPdf, contentDescription = "PDF", tint = if (isDark) TongGoldLight else TongCrimsonPrimary, modifier = Modifier.size(16.dp))
                         }
 
                         // Open Dialog Button
                         Button(
                             onClick = { showAddedCashHistoryDialog = true },
                             shape = RoundedCornerShape(8.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF059669)),
+                            colors = ButtonDefaults.buttonColors(containerColor = TongCrimsonPrimary),
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
                             modifier = Modifier.height(32.dp)
                         ) {
@@ -806,13 +810,21 @@ fun CashBookScreen(
             }
 
             // Cash Closing Status & Daily Register Cash Banner
+            val hasUnclosedCash = summary.todayUnclosedCash > 0
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 14.dp, vertical = 4.dp),
                 shape = RoundedCornerShape(10.dp),
-                color = if (summary.todayUnclosedCash > 0) Color(0xFFFFFBEB) else Color(0xFFF0FDF4),
-                border = BorderStroke(1.dp, if (summary.todayUnclosedCash > 0) Color(0xFFFDE68A) else Color(0xFFBBF7D0))
+                color = if (isDark) {
+                    if (hasUnclosedCash) TongGold.copy(alpha = 0.14f) else ProfitGreen.copy(alpha = 0.14f)
+                } else {
+                    if (hasUnclosedCash) Color(0xFFFFFBEB) else Color(0xFFF0FDF4)
+                },
+                border = BorderStroke(
+                    1.dp,
+                    if (hasUnclosedCash) TongGold.copy(alpha = 0.45f) else ProfitGreen.copy(alpha = 0.35f)
+                )
             ) {
                 Row(
                     modifier = Modifier
@@ -829,32 +841,36 @@ fun CashBookScreen(
                             modifier = Modifier
                                 .size(34.dp)
                                 .background(
-                                    if (summary.todayUnclosedCash > 0) Color(0xFFFEF3C7) else Color(0xFFDCFCE7),
+                                    if (isDark) {
+                                        if (hasUnclosedCash) TongGold.copy(alpha = 0.22f) else ProfitGreen.copy(alpha = 0.22f)
+                                    } else {
+                                        if (hasUnclosedCash) Color(0xFFFEF3C7) else Color(0xFFDCFCE7)
+                                    },
                                     CircleShape
                                 ),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                if (summary.todayUnclosedCash > 0) Icons.Default.Savings else Icons.Default.CheckCircle,
+                                if (hasUnclosedCash) Icons.Default.Savings else Icons.Default.CheckCircle,
                                 contentDescription = null,
-                                tint = if (summary.todayUnclosedCash > 0) Color(0xFFD97706) else Color(0xFF16A34A),
+                                tint = if (hasUnclosedCash) TongGold else ProfitGreen,
                                 modifier = Modifier.size(18.dp)
                             )
                         }
                         Spacer(modifier = Modifier.width(10.dp))
                         Column {
                             Text(
-                                text = if (summary.todayUnclosedCash > 0) {
+                                text = if (hasUnclosedCash) {
                                     if (language == "bn") "চলতি নগদ বিক্রি: $currency${summary.todayUnclosedCash.toIntOrNull() ?: summary.todayUnclosedCash}" else "Unclosed Cash: $currency${summary.todayUnclosedCash}"
                                 } else {
                                     if (language == "bn") "আজকের ক্যাশ ক্লোজিং সম্পন্ন" else "Today's Cash Settled"
                                 },
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = if (summary.todayUnclosedCash > 0) Color(0xFF92400E) else Color(0xFF166534)
+                                color = if (hasUnclosedCash) (if (isDark) TongGoldLight else TongGoldDeep) else ProfitGreen
                             )
                             Text(
-                                text = if (summary.todayUnclosedCash > 0) {
+                                text = if (hasUnclosedCash) {
                                     if (language == "bn") "ড্রয়ারে জমা আছে, ক্লোজ করলে মূল খাতায় যুক্ত হবে" else "In drawer, will add to ledger upon closing"
                                 } else {
                                     if (language == "bn") "মোট ক্লোজিং জমা: $currency${summary.todayClosedCash.toIntOrNull() ?: summary.todayClosedCash}" else "Total settled: $currency${summary.todayClosedCash}"
@@ -1247,8 +1263,13 @@ fun CashBookScreen(
 
                     Spacer(modifier = Modifier.height(12.dp))
 
+                    val isDarkDetail = LocalIsDarkTheme.current
                     Surface(
-                        color = if (entry.isAddition) Color(0xFFDCFCE7) else Color(0xFFFEE2E2),
+                        color = if (isDarkDetail) {
+                            if (entry.isAddition) ProfitGreen.copy(alpha = 0.16f) else LossRed.copy(alpha = 0.16f)
+                        } else {
+                            if (entry.isAddition) Color(0xFFDCFCE7) else Color(0xFFFEE2E2)
+                        },
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -1259,7 +1280,7 @@ fun CashBookScreen(
                             Text(
                                 text = if (entry.isAddition) (if (language == "bn") "নগদ জমা (ইনফ্লো)" else "Cash Inflow") else (if (language == "bn") "নগদ ব্যয় (আউটফ্লো)" else "Cash Outflow"),
                                 style = MaterialTheme.typography.labelMedium,
-                                color = if (entry.isAddition) Color(0xFF15803D) else Color(0xFFB91C1C),
+                                color = if (entry.isAddition) ProfitGreen else LossRed,
                                 fontWeight = FontWeight.SemiBold
                             )
                             Spacer(modifier = Modifier.height(4.dp))
@@ -1525,17 +1546,25 @@ fun MasterCashEntryDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    val isDarkEntry = LocalIsDarkTheme.current
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(
                             modifier = Modifier
                                 .size(36.dp)
-                                .background(if (isIncome) Color(0xFFDCFCE7) else Color(0xFFFEE2E2), CircleShape),
+                                .background(
+                                    if (isDarkEntry) {
+                                        if (isIncome) ProfitGreen.copy(alpha = 0.2f) else LossRed.copy(alpha = 0.2f)
+                                    } else {
+                                        if (isIncome) Color(0xFFDCFCE7) else Color(0xFFFEE2E2)
+                                    },
+                                    CircleShape
+                                ),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 if (isIncome) Icons.Default.Add else Icons.Default.Remove,
                                 contentDescription = null,
-                                tint = if (isIncome) Color(0xFF16A34A) else Color(0xFFDC2626),
+                                tint = if (isIncome) ProfitGreen else LossRed,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -1544,7 +1573,7 @@ fun MasterCashEntryDialog(
                             text = title,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = if (isIncome) Color(0xFF15803D) else Color(0xFFB91C1C),
+                            color = if (isIncome) ProfitGreen else LossRed,
                             fontSize = 15.sp
                         )
                     }

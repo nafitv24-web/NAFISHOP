@@ -32,6 +32,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -61,6 +62,7 @@ fun InventoryScreen(
     onNavigateToPos: () -> Unit
 ) {
     val context = LocalContext.current
+    val isDark = LocalIsDarkTheme.current
     val products by viewModel.filteredProducts.collectAsState()
     val allProducts by viewModel.products.collectAsState()
     val expiringProducts by viewModel.expiringProducts.collectAsState()
@@ -123,14 +125,16 @@ fun InventoryScreen(
                     editingProduct = null
                     showAddEditDialog = true
                 },
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = Color.White
+                containerColor = TongCrimsonPrimary,
+                contentColor = Color.White,
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.border(1.2.dp, TongGold.copy(alpha = 0.7f), RoundedCornerShape(16.dp))
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = "Add Product")
+                    Icon(Icons.Default.Add, contentDescription = "Add Product", tint = TongGoldLight)
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = if (language == "bn") "নতুন পণ্য" else "Add Product",
@@ -146,12 +150,12 @@ fun InventoryScreen(
                 .padding(padding)
                 .background(MaterialTheme.colorScheme.background)
         ) {
-            // Search Bar & Barcode Scanner Button
+            // Search Bar & Barcode Scanner Button + Login-style Segmented Filter Tabs
             Surface(
-                color = MaterialTheme.colorScheme.surface,
-                shadowElevation = 1.dp
+                color = if (isDark) TongDarkSheet else Color.White,
+                shadowElevation = 2.dp
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
@@ -160,7 +164,13 @@ fun InventoryScreen(
                             value = searchQuery,
                             onValueChange = { viewModel.searchQuery.value = it },
                             placeholder = { Text(if (language == "bn") "পণ্যের নাম বা বারকোড খুঁজুন..." else "Search name or barcode...") },
-                            leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search") },
+                            leadingIcon = {
+                                Icon(
+                                    Icons.Default.Search,
+                                    contentDescription = "Search",
+                                    tint = if (isDark) TongGoldLight else TongCrimsonPrimary
+                                )
+                            },
                             trailingIcon = {
                                 if (searchQuery.isNotEmpty()) {
                                     IconButton(onClick = { viewModel.searchQuery.value = "" }) {
@@ -169,63 +179,81 @@ fun InventoryScreen(
                                 }
                             },
                             singleLine = true,
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(14.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = if (isDark) TongGold else TongCrimsonPrimary,
+                                unfocusedBorderColor = if (isDark) TongDarkBorder else CardBorder
+                            ),
                             modifier = Modifier.weight(1f)
                         )
 
                         Spacer(modifier = Modifier.width(10.dp))
 
-                        FilledTonalIconButton(
+                        Surface(
                             onClick = { showBarcodeScannerModal = true },
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(14.dp),
+                            color = if (isDark) TongCrimsonDark else TongCrimsonPrimary.copy(alpha = 0.1f),
+                            border = BorderStroke(1.dp, TongGold.copy(alpha = 0.45f)),
                             modifier = Modifier.size(54.dp)
                         ) {
-                            Icon(Icons.Default.QrCodeScanner, contentDescription = "Scan Barcode")
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    Icons.Default.QrCodeScanner,
+                                    contentDescription = "Scan Barcode",
+                                    tint = if (isDark) TongGoldLight else TongCrimsonPrimary
+                                )
+                            }
                         }
                     }
 
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    // Primary View Mode Filter Tabs (All, Low Stock, Expiring/Expired)
-                    TabRow(
-                        selectedTabIndex = currentViewTab,
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-                        divider = {}
+                    // LoginScreen-style Crimson Segmented Pill Tabs (All, Low Stock, Expiring/Expired)
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = if (isDark) TongDarkBg else TongLightSoft,
+                        border = BorderStroke(1.dp, if (isDark) TongDarkBorder else CardBorder),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Tab(
-                            selected = currentViewTab == 0,
-                            onClick = { currentViewTab = 0 },
-                            text = {
-                                Text(
-                                    text = if (language == "bn") "সব পণ্য (${allProducts.size})" else "All (${allProducts.size})",
-                                    fontWeight = if (currentViewTab == 0) FontWeight.Bold else FontWeight.Normal
-                                )
-                            }
-                        )
-                        Tab(
-                            selected = currentViewTab == 1,
-                            onClick = { currentViewTab = 1 },
-                            text = {
-                                Text(
-                                    text = if (language == "bn") "কম স্টক (${lowStockProducts.size})" else "Low Stock (${lowStockProducts.size})",
-                                    color = if (lowStockProducts.isNotEmpty()) DueOrange else MaterialTheme.colorScheme.onSurface,
-                                    fontWeight = if (currentViewTab == 1) FontWeight.Bold else FontWeight.Normal
-                                )
-                            }
-                        )
-                        Tab(
-                            selected = currentViewTab == 2,
-                            onClick = { currentViewTab = 2 },
-                            text = {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(
-                                        text = if (language == "bn") "মেয়াদ শেষ (${allExpiringCombined.size})" else "Expiring (${allExpiringCombined.size})",
-                                        color = if (allExpiringCombined.isNotEmpty()) LossRed else MaterialTheme.colorScheme.onSurface,
-                                        fontWeight = if (currentViewTab == 2) FontWeight.Bold else FontWeight.Normal
-                                    )
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            listOf(
+                                Triple(0, if (language == "bn") "সব পণ্য (${allProducts.size})" else "All (${allProducts.size})", Color.Unspecified),
+                                Triple(1, if (language == "bn") "কম স্টক (${lowStockProducts.size})" else "Low (${lowStockProducts.size})", TongGold),
+                                Triple(2, if (language == "bn") "মেয়াদ (${allExpiringCombined.size})" else "Exp (${allExpiringCombined.size})", TongCrimsonSoftRose)
+                            ).forEach { (tabIndex, label, accentColor) ->
+                                val selected = currentViewTab == tabIndex
+                                Surface(
+                                    onClick = { currentViewTab = tabIndex },
+                                    modifier = Modifier.weight(1f),
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = if (selected) TongCrimsonPrimary else Color.Transparent
+                                ) {
+                                    Box(
+                                        modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            text = label,
+                                            fontSize = 11.sp,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
+                                            color = when {
+                                                selected -> Color.White
+                                                tabIndex == 1 && lowStockProducts.isNotEmpty() -> if (isDark) TongGoldLight else TongGoldDeep
+                                                tabIndex == 2 && allExpiringCombined.isNotEmpty() -> if (isDark) TongCrimsonSoftRose else TongCrimsonPrimary
+                                                else -> MaterialTheme.colorScheme.onSurfaceVariant
+                                            }
+                                        )
+                                    }
                                 }
                             }
-                        )
+                        }
                     }
 
                     if (currentViewTab == 0) {
@@ -235,11 +263,21 @@ fun InventoryScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             items(categories) { cat ->
+                                val isSel = selectedCategory == cat
                                 FilterChip(
-                                    selected = selectedCategory == cat,
+                                    selected = isSel,
                                     onClick = { viewModel.selectedCategory.value = cat },
-                                    label = { Text(cat) },
-                                    shape = RoundedCornerShape(8.dp)
+                                    label = {
+                                        Text(
+                                            cat,
+                                            fontWeight = if (isSel) FontWeight.Bold else FontWeight.Medium
+                                        )
+                                    },
+                                    shape = RoundedCornerShape(10.dp),
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = TongCrimsonPrimary,
+                                        selectedLabelColor = Color.White
+                                    )
                                 )
                             }
                         }
@@ -253,9 +291,11 @@ fun InventoryScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(16.dp),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFEF2F2)),
-                    border = BorderStroke(1.dp, Color(0xFFFECACA))
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (isDark) TongCrimsonDark.copy(alpha = 0.55f) else Color(0xFFFEF2F2)
+                    ),
+                    border = BorderStroke(1.dp, TongCrimsonLight.copy(alpha = 0.45f))
                 ) {
                     Column(modifier = Modifier.padding(14.dp)) {
                         Row(
@@ -264,20 +304,24 @@ fun InventoryScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.HourglassBottom, contentDescription = null, tint = LossRed)
+                                Icon(
+                                    Icons.Default.HourglassBottom,
+                                    contentDescription = null,
+                                    tint = if (isDark) TongCrimsonSoftRose else LossRed
+                                )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Column {
                                     Text(
                                         text = if (language == "bn") "মেয়াদ উত্তীর্ণ ও শেষ পর্যায় পণ্য" else "Expiring & Expired Products",
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
-                                        color = LossRed
+                                        color = if (isDark) TongCrimsonSoftRose else LossRed
                                     )
                                     val totalExpVal = allExpiringCombined.sumOf { it.stockQuantity * it.buyPrice }
                                     Text(
                                         text = "${if (language == "bn") "মেয়াদোত্তীর্ণ: " else "Expired: "}${expiredProducts.size}টি | ${if (language == "bn") "৩০ দিনের মধ্যে: " else "In 30 days: "}${expiringProducts.size}টি (ক্রয়মূল্য: $currency${totalExpVal.toIntOrNull() ?: totalExpVal})",
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = Color(0xFF991B1B)
+                                        color = if (isDark) Color(0xFFFCA5A5) else Color(0xFF991B1B)
                                     )
                                 }
                             }
@@ -336,9 +380,9 @@ fun InventoryScreen(
                 ) {
                     // Summary Card: Total Products, Total Buy Price, Total Sell Price
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.surface,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                        shape = RoundedCornerShape(16.dp),
+                        color = if (isDark) TongDarkCard else Color.White,
+                        border = BorderStroke(1.dp, TongGold.copy(alpha = if (isDark) 0.4f else 0.35f)),
                         tonalElevation = 1.dp,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -347,7 +391,13 @@ fun InventoryScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 8.dp, vertical = 8.dp),
+                                .background(
+                                    Brush.horizontalGradient(
+                                        if (isDark) listOf(TongCrimsonDark.copy(alpha = 0.45f), TongDarkCard)
+                                        else listOf(Color(0xFFFFFBF5), Color.White)
+                                    )
+                                )
+                                .padding(horizontal = 10.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             // 1. Total Product Count & Total Stock Qty
@@ -374,7 +424,7 @@ fun InventoryScreen(
                                     text = "${if (language == "bn") "স্টক: " else "Stock: "}${CalculationHelper.formatAmount(totalStockUnits)}",
                                     style = MaterialTheme.typography.labelSmall,
                                     fontSize = 10.sp,
-                                    color = MaterialTheme.colorScheme.outline,
+                                    color = if (isDark) TongGoldLight else TongGoldDeep,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -384,7 +434,7 @@ fun InventoryScreen(
                                 modifier = Modifier
                                     .height(34.dp)
                                     .padding(horizontal = 4.dp),
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                color = TongGold.copy(alpha = 0.3f)
                             )
 
                             // 2. Total Buy Price
@@ -403,7 +453,7 @@ fun InventoryScreen(
                                     text = CalculationHelper.formatCurrency(totalBuyVal, currency),
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = MaterialTheme.colorScheme.tertiary,
+                                    color = if (isDark) TongGoldLight else TongGoldDeep,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -413,7 +463,7 @@ fun InventoryScreen(
                                 modifier = Modifier
                                     .height(34.dp)
                                     .padding(horizontal = 4.dp),
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                                color = TongGold.copy(alpha = 0.3f)
                             )
 
                             // 3. Total Sell Price
@@ -432,7 +482,7 @@ fun InventoryScreen(
                                     text = CalculationHelper.formatCurrency(totalSellVal, currency),
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.ExtraBold,
-                                    color = MaterialTheme.colorScheme.primary,
+                                    color = if (isDark) TongCrimsonSoftRose else TongCrimsonPrimary,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -447,6 +497,7 @@ fun InventoryScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         // Order low stock / stock order button (পণ্য অর্ডার)
+                        val highlightOrder = currentViewTab == 1 || lowStockProducts.isNotEmpty()
                         FilledTonalButton(
                             onClick = {
                                 showLowStockOrderDialog = true
@@ -454,10 +505,18 @@ fun InventoryScreen(
                             modifier = Modifier
                                 .weight(1.1f)
                                 .testTag("inventory_order_button"),
-                            shape = RoundedCornerShape(8.dp),
+                            shape = RoundedCornerShape(10.dp),
+                            border = BorderStroke(
+                                1.dp,
+                                if (highlightOrder) TongGold.copy(alpha = 0.55f) else Color.Transparent
+                            ),
                             colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = if (currentViewTab == 1 || lowStockProducts.isNotEmpty()) Color(0xFFFEF3C7) else MaterialTheme.colorScheme.secondaryContainer,
-                                contentColor = if (currentViewTab == 1 || lowStockProducts.isNotEmpty()) Color(0xFF92400E) else MaterialTheme.colorScheme.onSecondaryContainer
+                                containerColor = if (highlightOrder) {
+                                    if (isDark) TongGold.copy(alpha = 0.18f) else Color(0xFFFEF3C7)
+                                } else MaterialTheme.colorScheme.surfaceVariant,
+                                contentColor = if (highlightOrder) {
+                                    if (isDark) TongGoldLight else Color(0xFF92400E)
+                                } else MaterialTheme.colorScheme.onSurfaceVariant
                             ),
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
                         ) {
@@ -465,14 +524,13 @@ fun InventoryScreen(
                                 Icons.Default.AddShoppingCart,
                                 contentDescription = "Order Low Stock",
                                 modifier = Modifier.size(15.dp),
-                                tint = if (currentViewTab == 1 || lowStockProducts.isNotEmpty()) Color(0xFFD97706) else MaterialTheme.colorScheme.primary
+                                tint = if (highlightOrder) (if (isDark) TongGoldLight else TongGoldDeep) else MaterialTheme.colorScheme.primary
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = if (language == "bn") "পণ্য অর্ডার" else "Order",
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = if (currentViewTab == 1 || lowStockProducts.isNotEmpty()) Color(0xFF92400E) else MaterialTheme.colorScheme.onSecondaryContainer,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -486,10 +544,18 @@ fun InventoryScreen(
                             modifier = Modifier
                                 .weight(1f)
                                 .testTag("inventory_waiting_button"),
-                            shape = RoundedCornerShape(8.dp),
+                            shape = RoundedCornerShape(10.dp),
+                            border = BorderStroke(
+                                1.dp,
+                                if (waitingOrdersCount > 0) TongCrimsonLight.copy(alpha = 0.45f)
+                                else if (isDark) TongDarkBorder else CardBorder
+                            ),
                             colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = if (waitingOrdersCount > 0) Color(0xFFEEF2FF) else MaterialTheme.colorScheme.surfaceVariant,
-                                contentColor = if (waitingOrdersCount > 0) Color(0xFF4338CA) else MaterialTheme.colorScheme.onSurfaceVariant
+                                containerColor = if (waitingOrdersCount > 0) TongCrimsonPrimary.copy(alpha = 0.16f)
+                                else if (isDark) TongDarkCard else MaterialTheme.colorScheme.surfaceVariant,
+                                contentColor = if (waitingOrdersCount > 0) {
+                                    if (isDark) TongCrimsonSoftRose else TongCrimsonPrimary
+                                } else MaterialTheme.colorScheme.onSurfaceVariant
                             ),
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
                         ) {
@@ -497,7 +563,7 @@ fun InventoryScreen(
                                 Icons.Default.HourglassTop,
                                 contentDescription = "Waiting Orders",
                                 modifier = Modifier.size(15.dp),
-                                tint = if (waitingOrdersCount > 0) Color(0xFF4338CA) else MaterialTheme.colorScheme.outline
+                                tint = if (waitingOrdersCount > 0) (if (isDark) TongCrimsonSoftRose else TongCrimsonPrimary) else MaterialTheme.colorScheme.outline
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
@@ -511,7 +577,7 @@ fun InventoryScreen(
                                 Spacer(modifier = Modifier.width(3.dp))
                                 Surface(
                                     shape = CircleShape,
-                                    color = Color(0xFF4338CA)
+                                    color = TongCrimsonPrimary
                                 ) {
                                     Text(
                                         text = "$waitingOrdersCount",
@@ -550,10 +616,11 @@ fun InventoryScreen(
                             modifier = Modifier
                                 .weight(0.8f)
                                 .testTag("inventory_pdf_button"),
-                            shape = RoundedCornerShape(8.dp),
+                            shape = RoundedCornerShape(10.dp),
+                            border = BorderStroke(1.dp, if (isDark) TongDarkBorder else CardBorder),
                             colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                                containerColor = if (isDark) TongDarkCard else MaterialTheme.colorScheme.surface,
+                                contentColor = if (isDark) TongGoldLight else TongCrimsonPrimary
                             ),
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
                         ) {
@@ -801,6 +868,7 @@ fun ProductItemCard(
     onAddToCart: () -> Unit,
     onImageClick: () -> Unit = {}
 ) {
+    val isDark = LocalIsDarkTheme.current
     var expandedMenu by remember { mutableStateOf(false) }
 
     val isLowStock = product.stockQuantity <= product.minStockAlert
@@ -818,9 +886,17 @@ fun ProductItemCard(
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = CardDefaults.outlinedCardBorder()
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = if (isDark) TongDarkCard else Color.White),
+        border = BorderStroke(
+            1.dp,
+            when {
+                isOutOfStock -> LossRed.copy(alpha = 0.4f)
+                isLowStock -> TongGold.copy(alpha = 0.4f)
+                isDark -> TongDarkBorder
+                else -> CardBorder
+            }
+        )
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
             Row(
@@ -829,11 +905,12 @@ fun ProductItemCard(
             ) {
                 // Product Thumbnail / Image
                 Surface(
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(12.dp),
                     color = MaterialTheme.colorScheme.surfaceVariant,
+                    border = BorderStroke(1.dp, if (isDark) TongDarkBorder else CardBorder),
                     modifier = Modifier
-                        .size(52.dp)
-                        .clip(RoundedCornerShape(10.dp))
+                        .size(54.dp)
+                        .clip(RoundedCornerShape(12.dp))
                         .clickable {
                             onImageClick()
                         }
@@ -861,14 +938,14 @@ fun ProductItemCard(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Surface(
-                            shape = RoundedCornerShape(4.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant
+                            shape = RoundedCornerShape(6.dp),
+                            color = if (isDark) TongDarkBg else TongLightSoft
                         ) {
                             Text(
                                 text = product.category,
                                 style = MaterialTheme.typography.labelSmall,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = if (isDark) TongGoldLight else TongCrimsonPrimary
                             )
                         }
                         if (product.barcode.isNotBlank()) {
@@ -886,9 +963,9 @@ fun ProductItemCard(
                 Surface(
                     shape = RoundedCornerShape(8.dp),
                     color = when {
-                        isOutOfStock -> Color(0xFFFEE2E2)
-                        isLowStock -> Color(0xFFFEF3C7)
-                        else -> Color(0xFFDCFCE7)
+                        isOutOfStock -> LossRed.copy(alpha = if (isDark) 0.22f else 0.12f)
+                        isLowStock -> TongGold.copy(alpha = if (isDark) 0.22f else 0.16f)
+                        else -> ProfitGreen.copy(alpha = if (isDark) 0.20f else 0.12f)
                     }
                 ) {
                     Text(
@@ -896,9 +973,9 @@ fun ProductItemCard(
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = when {
-                            isOutOfStock -> LossRed
-                            isLowStock -> DueOrange
-                            else -> ProfitGreen
+                            isOutOfStock -> if (isDark) Color(0xFFFCA5A5) else LossRed
+                            isLowStock -> if (isDark) TongGoldLight else TongGoldDeep
+                            else -> if (isDark) Color(0xFF86EFAC) else ProfitGreen
                         },
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                     )
@@ -1042,12 +1119,16 @@ fun ProductItemCard(
                     Button(
                         onClick = onAddToCart,
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                        shape = RoundedCornerShape(8.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
+                        shape = RoundedCornerShape(10.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = TongCrimsonPrimary,
+                            contentColor = Color.White
+                        ),
+                        border = BorderStroke(1.dp, TongGold.copy(alpha = 0.55f))
                     ) {
-                        Icon(Icons.Default.AddShoppingCart, contentDescription = "Add", modifier = Modifier.size(16.dp))
+                        Icon(Icons.Default.AddShoppingCart, contentDescription = "Add", modifier = Modifier.size(16.dp), tint = TongGoldLight)
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(if (language == "bn") "বিক্রি" else "Sell", style = MaterialTheme.typography.labelSmall)
+                        Text(if (language == "bn") "বিক্রি" else "Sell", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                     }
                 }
             }

@@ -48,6 +48,7 @@ fun ReportsScreen(
     val shopInfo by viewModel.shopInfo.collectAsState()
     val language by viewModel.language.collectAsState()
     val currency = shopInfo.currency
+    val isDark = LocalIsDarkTheme.current
 
     var selectedPeriod by remember { mutableStateOf("ALL") } // ALL, TODAY, YESTERDAY, WEEK, MONTH, CUSTOM
     var customTimestamp by remember { mutableStateOf<Long?>(null) }
@@ -248,11 +249,12 @@ fun ReportsScreen(
     ) {
         // Primary Screen Switcher: [ লাভ-ক্ষতি ও পূর্ণাঙ্গ রিপোর্ট | পণ্য স্টক ইন-আউট হিসাব ]
         item {
+            val isDark = LocalIsDarkTheme.current
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                colors = CardDefaults.cardColors(containerColor = if (isDark) TongDarkSheet else Color.White),
+                border = BorderStroke(1.dp, if (isDark) TongDarkBorder else CardBorder)
             ) {
                 Row(
                     modifier = Modifier
@@ -265,7 +267,7 @@ fun ReportsScreen(
                         onClick = { selectedReportTab = 0 },
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(10.dp),
-                        color = if (isProfitTab) MaterialTheme.colorScheme.primary else Color.Transparent
+                        color = if (isProfitTab) TongCrimsonPrimary else Color.Transparent
                     ) {
                         Row(
                             modifier = Modifier.padding(vertical = 10.dp, horizontal = 6.dp),
@@ -275,7 +277,7 @@ fun ReportsScreen(
                             Icon(
                                 imageVector = Icons.Default.Analytics,
                                 contentDescription = null,
-                                tint = if (isProfitTab) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                                tint = if (isProfitTab) TongGoldLight else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
@@ -293,7 +295,7 @@ fun ReportsScreen(
                         onClick = { selectedReportTab = 1 },
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(10.dp),
-                        color = if (isStockTab) EmeraldPrimary else Color.Transparent
+                        color = if (isStockTab) TongCrimsonPrimary else Color.Transparent
                     ) {
                         Row(
                             modifier = Modifier.padding(vertical = 10.dp, horizontal = 6.dp),
@@ -303,7 +305,7 @@ fun ReportsScreen(
                             Icon(
                                 imageVector = Icons.Default.SwapVert,
                                 contentDescription = null,
-                                tint = if (isStockTab) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                                tint = if (isStockTab) TongGoldLight else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
@@ -447,15 +449,16 @@ fun ReportsScreen(
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.Transparent)
+                colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                border = BorderStroke(1.2.dp, TongGold.copy(alpha = 0.5f))
             ) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(
                             Brush.linearGradient(
-                                if (netProfit >= 0) listOf(Color(0xFF065F46), Color(0xFF059669))
-                                else listOf(Color(0xFF991B1B), Color(0xFFDC2626))
+                                if (netProfit >= 0) listOf(TongCrimsonDark, TongCrimsonDeep, TongCrimsonPrimary)
+                                else listOf(Color(0xFF450A0A), Color(0xFFB91C1C))
                             )
                         )
                         .padding(20.dp)
@@ -547,7 +550,7 @@ fun ReportsScreen(
                     ReportLineRow(
                         label = if (language == "bn") "১. মোট পণ্য বিক্রি (Gross Sales)" else "Gross Sales",
                         value = "$currency${totalSales.toIntOrNull() ?: totalSales}",
-                        valueColor = EmeraldPrimary
+                        valueColor = MaterialTheme.colorScheme.primary
                     )
                     ReportLineRow(
                         label = if (language == "bn") "২. বিক্রিত পণ্যের ক্রয়মূল্য (COGS)" else "Cost of Goods Sold",
@@ -997,7 +1000,7 @@ fun ReportsScreen(
                             Box(
                                 modifier = Modifier
                                     .size(38.dp)
-                                    .background(Color(0xFFFEF2F2), CircleShape),
+                                    .background(if (isDark) LossRed.copy(alpha = 0.18f) else Color(0xFFFEF2F2), CircleShape),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
@@ -1026,8 +1029,8 @@ fun ReportsScreen(
                         }
                         Surface(
                             shape = RoundedCornerShape(8.dp),
-                            color = Color(0xFFFEF2F2),
-                            border = BorderStroke(1.dp, Color(0xFFFECACA))
+                            color = if (isDark) LossRed.copy(alpha = 0.18f) else Color(0xFFFEF2F2),
+                            border = BorderStroke(1.dp, LossRed.copy(alpha = 0.4f))
                         ) {
                             Text(
                                 text = "-$currency${totalExpensesSum.toIntOrNull() ?: totalExpensesSum}",
@@ -1053,7 +1056,7 @@ fun ReportsScreen(
                                 Icon(
                                     Icons.Default.CheckCircle,
                                     contentDescription = null,
-                                    tint = EmeraldPrimary,
+                                    tint = ProfitGreen,
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
@@ -1389,13 +1392,13 @@ fun ReportsScreen(
                                     modifier = Modifier
                                         .size(36.dp)
                                         .clip(CircleShape)
-                                        .background(EmeraldPrimary.copy(alpha = 0.12f)),
+                                        .background(TongCrimsonPrimary.copy(alpha = 0.14f)),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.SwapVert,
                                         contentDescription = null,
-                                        tint = EmeraldPrimary,
+                                        tint = if (isDark) TongGoldLight else TongCrimsonPrimary,
                                         modifier = Modifier.size(22.dp)
                                     )
                                 }
@@ -1426,15 +1429,17 @@ fun ReportsScreen(
                             Card(
                                 modifier = Modifier.weight(1f),
                                 shape = RoundedCornerShape(14.dp),
-                                colors = CardDefaults.cardColors(containerColor = Color(0xFFF0FDF4)),
-                                border = BorderStroke(1.dp, Color(0xFFBBF7D0))
+                                colors = CardDefaults.cardColors(
+                                    containerColor = if (isDark) ProfitGreen.copy(alpha = 0.14f) else Color(0xFFF0FDF4)
+                                ),
+                                border = BorderStroke(1.dp, ProfitGreen.copy(alpha = 0.35f))
                             ) {
                                 Column(modifier = Modifier.padding(12.dp)) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Icon(
                                             imageVector = Icons.Default.ArrowDownward,
                                             contentDescription = null,
-                                            tint = Color(0xFF16A34A),
+                                            tint = ProfitGreen,
                                             modifier = Modifier.size(16.dp)
                                         )
                                         Spacer(modifier = Modifier.width(4.dp))
@@ -1442,7 +1447,7 @@ fun ReportsScreen(
                                             text = if (language == "bn") "মোট স্টক ইন" else "Total Stock In",
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.Bold,
-                                            color = Color(0xFF15803D)
+                                            color = ProfitGreen
                                         )
                                     }
                                     Spacer(modifier = Modifier.height(6.dp))
@@ -1450,13 +1455,13 @@ fun ReportsScreen(
                                         text = "$currency${totalStockInAmount.toIntOrNull() ?: totalStockInAmount}",
                                         fontSize = 18.sp,
                                         fontWeight = FontWeight.ExtraBold,
-                                        color = Color(0xFF14532D)
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Text(
                                         text = "${totalStockInQty.toIntOrNull() ?: totalStockInQty} টি পণ্য • ${stockInTransactions.size} চালান",
                                         fontSize = 10.sp,
-                                        color = Color(0xFF166534)
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
@@ -1465,15 +1470,17 @@ fun ReportsScreen(
                             Card(
                                 modifier = Modifier.weight(1f),
                                 shape = RoundedCornerShape(14.dp),
-                                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF1F2)),
-                                border = BorderStroke(1.dp, Color(0xFFFECDD3))
+                                colors = CardDefaults.cardColors(
+                                    containerColor = if (isDark) LossRed.copy(alpha = 0.14f) else Color(0xFFFFF1F2)
+                                ),
+                                border = BorderStroke(1.dp, LossRed.copy(alpha = 0.35f))
                             ) {
                                 Column(modifier = Modifier.padding(12.dp)) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Icon(
                                             imageVector = Icons.Default.ArrowUpward,
                                             contentDescription = null,
-                                            tint = Color(0xFFE11D48),
+                                            tint = LossRed,
                                             modifier = Modifier.size(16.dp)
                                         )
                                         Spacer(modifier = Modifier.width(4.dp))
@@ -1481,7 +1488,7 @@ fun ReportsScreen(
                                             text = if (language == "bn") "মোট স্টক আউট" else "Total Stock Out",
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.Bold,
-                                            color = Color(0xFFBE123C)
+                                            color = LossRed
                                         )
                                     }
                                     Spacer(modifier = Modifier.height(6.dp))
@@ -1489,13 +1496,13 @@ fun ReportsScreen(
                                         text = "$currency${totalStockOutSales.toIntOrNull() ?: totalStockOutSales}",
                                         fontSize = 18.sp,
                                         fontWeight = FontWeight.ExtraBold,
-                                        color = Color(0xFF881337)
+                                        color = MaterialTheme.colorScheme.onSurface
                                     )
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Text(
                                         text = "কেনা খরচ: $currency${totalStockOutCost.toIntOrNull() ?: totalStockOutCost} • ${totalStockOutQty.toIntOrNull() ?: totalStockOutQty} টি",
                                         fontSize = 10.sp,
-                                        color = Color(0xFF9F1239)
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
@@ -1506,10 +1513,15 @@ fun ReportsScreen(
                         // Net Movement Strip
                         val netFlow = totalStockInAmount - totalStockOutCost
                         val isNetPositive = netFlow >= 0
+                        val netColor = if (isNetPositive) StockBlue else TongGoldDeep
                         Surface(
                             shape = RoundedCornerShape(10.dp),
-                            color = if (isNetPositive) Color(0xFFEFF6FF) else Color(0xFFFFFBEB),
-                            border = BorderStroke(1.dp, if (isNetPositive) Color(0xFFBFDBFE) else Color(0xFFFDE68A)),
+                            color = if (isDark) {
+                                if (isNetPositive) StockBlue.copy(alpha = 0.14f) else TongGold.copy(alpha = 0.14f)
+                            } else {
+                                if (isNetPositive) Color(0xFFEFF6FF) else Color(0xFFFFFBEB)
+                            },
+                            border = BorderStroke(1.dp, if (isNetPositive) StockBlue.copy(alpha = 0.35f) else TongGold.copy(alpha = 0.45f)),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
@@ -1523,7 +1535,7 @@ fun ReportsScreen(
                                     Icon(
                                         imageVector = if (isNetPositive) Icons.Default.TrendingUp else Icons.Default.TrendingDown,
                                         contentDescription = null,
-                                        tint = if (isNetPositive) Color(0xFF2563EB) else Color(0xFFD97706),
+                                        tint = if (isNetPositive) StockBlue else TongGold,
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
@@ -1531,14 +1543,14 @@ fun ReportsScreen(
                                         text = if (language == "bn") "স্টক মূলধনের নিট পরিবর্তন:" else "Net Stock Capital Flow:",
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Medium,
-                                        color = if (isNetPositive) Color(0xFF1E40AF) else Color(0xFF92400E)
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                                 Text(
                                     text = "${if (isNetPositive) "+" else ""}$currency${netFlow.toIntOrNull() ?: netFlow}",
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (isNetPositive) Color(0xFF1E40AF) else Color(0xFF92400E)
+                                    color = if (isNetPositive) StockBlue else if (isDark) TongGoldLight else netColor
                                 )
                             }
                         }
@@ -1574,7 +1586,7 @@ fun ReportsScreen(
                                 },
                                 modifier = Modifier.weight(1.3f),
                                 shape = RoundedCornerShape(10.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
+                                colors = ButtonDefaults.buttonColors(containerColor = TongCrimsonPrimary)
                             ) {
                                 Icon(Icons.Default.PictureAsPdf, contentDescription = "PDF", modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
@@ -1733,7 +1745,7 @@ private fun ReportLineRow(
             text = label,
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = if (isBold) FontWeight.Bold else FontWeight.Normal,
-            color = if (isBold) Color(0xFF0F172A) else Color(0xFF475569)
+            color = if (isBold) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
         )
         Text(
             text = value,
@@ -1751,19 +1763,24 @@ private fun StockMovementCard(
     language: String,
     onClick: () -> Unit
 ) {
+    val isDark = LocalIsDarkTheme.current
     val isStockIn = tx.type == "STOCK_IN" || tx.type == "PURCHASE"
     val isDamage = tx.type == "STOCK_OUT_DAMAGE" || tx.type == "DAMAGE"
     val timeFormatted = SimpleDateFormat("d MMMM yyyy, hh:mm a", if (language == "bn") Locale("bn", "BD") else Locale.ENGLISH).format(Date(tx.timestamp))
 
-    val badgeBg = when {
-        isStockIn -> Color(0xFFECFDF5)
-        isDamage -> Color(0xFFFEF2F2)
-        else -> Color(0xFFEFF6FF)
-    }
     val badgeTextColor = when {
-        isStockIn -> Color(0xFF059669)
-        isDamage -> Color(0xFFDC2626)
-        else -> Color(0xFF2563EB)
+        isStockIn -> ProfitGreen
+        isDamage -> LossRed
+        else -> StockBlue
+    }
+    val badgeBg = if (isDark) {
+        badgeTextColor.copy(alpha = 0.16f)
+    } else {
+        when {
+            isStockIn -> Color(0xFFECFDF5)
+            isDamage -> Color(0xFFFEF2F2)
+            else -> Color(0xFFEFF6FF)
+        }
     }
     val badgeIcon = when {
         isStockIn -> Icons.Default.ArrowDownward
@@ -1829,13 +1846,19 @@ private fun StockMovementCard(
                         modifier = Modifier
                             .size(32.dp)
                             .clip(RoundedCornerShape(8.dp))
-                            .background(if (isStockIn) Color(0xFFF0FDF4) else Color(0xFFF8FAFC)),
+                            .background(
+                                if (isDark) {
+                                    if (isStockIn) ProfitGreen.copy(alpha = 0.16f) else TongDarkCard
+                                } else {
+                                    if (isStockIn) Color(0xFFF0FDF4) else Color(0xFFF8FAFC)
+                                }
+                            ),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Default.Inventory2,
                             contentDescription = null,
-                            tint = if (isStockIn) Color(0xFF16A34A) else Color(0xFF64748B),
+                            tint = if (isStockIn) ProfitGreen else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp)
                         )
                     }

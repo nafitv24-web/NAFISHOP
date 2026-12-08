@@ -48,4 +48,22 @@ val TongAmberBorder = Color(0xFFFDE68A)
 val TongCardBackground = Color(0xFFFFFFFF)
 val TongAppBackground = Color(0xFFF8F9FA)
 
+// Signature "টং খাতা" (Tong Khata) Login Crimson & Gold Palette
+val TongCrimsonDark = Color(0xFF450A0A)
+val TongCrimsonDeep = Color(0xFF7F1D1D)
+val TongCrimsonPrimary = Color(0xFF991B1B)
+val TongCrimsonBright = Color(0xFFDC2626)
+val TongCrimsonLight = Color(0xFFEF4444)
+val TongCrimsonSoftRose = Color(0xFFFB7185)
+val TongGold = Color(0xFFF59E0B)
+val TongGoldLight = Color(0xFFFDE68A)
+val TongGoldDeep = Color(0xFFB45309)
+
+// Cohesive Dark & Light Container Tokens matching LoginScreen
+val TongDarkBg = Color(0xFF0F172A)
+val TongDarkSheet = Color(0xFF131A2A)
+val TongDarkCard = Color(0xFF1E293B)
+val TongDarkBorder = Color(0xFF334155)
+val TongLightSoft = Color(0xFFF1F5F9)
+
 
